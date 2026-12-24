@@ -1,4 +1,5 @@
 ---
+title: "{{title}}"
 type: paper
 state: queued
 project: thesis
@@ -6,13 +7,21 @@ owner: ""
 created: "{{date}}"
 updated: "{{date}}"
 citekey: ""
+authors: []
+year: ""
+venue: ""
+doi: ""
+arxiv: ""
 sources: []
 ---
 
 # {{title}}
 
-- **Zotero / DOI：**
-- **PDF：** `literature/{{title}}/paper.pdf`
+- **作者**：
+- **年份 / 出处**：
+- **DOI**：
+- **arXiv**：
+- **PDF**：[paper.pdf](paper.pdf)
 
 ## 一句话贡献
 

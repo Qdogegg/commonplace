@@ -32,8 +32,8 @@
 毕业设计/
 ├─ AGENTS.md                 # AI 协作规则
 ├─ README.md                 # 本文件
-├─ references.bib            # Zotero / Better BibTeX 导出的参考文献
-├─ literature/               # 每篇论文一个目录：paper.pdf + 同名论文卡片
+├─ references.bib            # 参考文献库（导入条目为临时元数据，之后由 Zotero 接管）
+├─ literature/               # 16 篇已导入论文：每篇一个目录（paper.pdf + 同名论文卡片）
 ├─ ideas/                    # 原子化观点、假设
 ├─ projects/thesis/          # 毕业设计项目
 │  ├─ README.md              # 问题、当前判断、决策与入口
