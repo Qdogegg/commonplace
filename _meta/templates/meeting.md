@@ -1,6 +1,6 @@
 ---
 type: meeting
-status: final
+state: final
 project: thesis
 owner: ""
 created: "{{date}}"

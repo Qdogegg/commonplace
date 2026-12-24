@@ -1,6 +1,6 @@
 ---
 type: project
-status: active
+state: active
 project: thesis
 owner: ""
 created: 2026-12-24

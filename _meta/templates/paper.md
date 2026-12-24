@@ -1,6 +1,6 @@
 ---
 type: paper
-status: queued
+state: queued
 project: thesis
 owner: ""
 created: "{{date}}"

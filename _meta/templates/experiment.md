@@ -1,6 +1,6 @@
 ---
 type: experiment
-status: planned
+state: planned
 project: thesis
 owner: ""
 created: "{{date}}"

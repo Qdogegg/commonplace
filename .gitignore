@@ -9,6 +9,7 @@
 # Third-party plugin binaries. Pinned releases and checksums: _meta/plugins.md
 .obsidian/plugins/*/main.js
 .obsidian/plugins/*/styles.css
+.obsidian/plugins/*/obsidian_askpass.sh
 
 # --- OS / editor -------------------------------------------------------------
 .DS_Store

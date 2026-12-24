@@ -11,8 +11,10 @@
 **兼容性注意：**
 
 - Carrot Home 2.2.4 的说明明确写明其任务看板/番茄钟与 **TaskNotes 4.13.1** 验证，其他 TaskNotes 版本“需另行验证”。截至 2026-12-24，TaskNotes 最新稳定版为 5.2.0，其设置和内部接口有较大变化；在验证前不要把 TaskNotes 升级到 5.x。若误升级，用上表的 4.13.1 附件覆盖 `.obsidian/plugins/tasknotes/` 的 `main.js`、`manifest.json`、`styles.css` 并重载。
-- Carrot Home 的“项目甘特图”卡片还需要独立插件 Carrot Gantt（通过 BRAT 安装 `carrot-tree/carrot-gantt`），本次未安装；不装时该卡片不能工作，可忽略或从首页布局中移除。任务看板不需要 Carrot Gantt。
+- Carrot Home 的“项目甘特图”卡片还需要独立插件 Carrot Gantt（通过 BRAT 安装 `carrot-tree/carrot-gantt`），本次未安装；首页该卡片会提示缺少依赖。任务看板不需要 Carrot Gantt。需要项目甘特图时再安装，不需要时可在首页布局编辑中移除该卡片。
+- **运行验证（2026-12-24）：** 在 Obsidian 1.15.1 + Carrot Home 2.2.4 + TaskNotes 4.13.1 下，通过 Carrot Home 的“＋”成功新建临时任务（`tasks/2612241adz.md`，看板从 0 项变为 1 项，列“待办”）；随后删除该测试任务，看板回到 0 项。TaskNotes 自动补全了 `data.json` 的默认设置；生成的 `dateCreated` 为当前时间、`scheduled` 为当天、`tags` 为 `task`。
 - Carrot Home 首次全新安装会生成 `Carrot Home 示例/` 的虚构示例；本库通过预置 `data.json` 跳过了示例注入。TaskNotes 的入门笔记和默认 `.base` 视图也已关闭自动生成。
+- **字段冲突（实测）：** Carrot Home 2.2.4 的任务看板把任何带 `status` frontmatter 的笔记都显示成任务，即使它没有 TaskNotes 的 `task` 标签。因此手写笔记的生命周期字段统一用 `state`，`status` 只留给 `tasks/` 中的 TaskNotes 任务。
 - TaskNotes 的更新检查已关闭，避免在 Carrot Home 尚未验证新版本时误升级。
 
 **手动安装位置：** 把每个插件的 `main.js`、`manifest.json`、`styles.css` 放入 `.obsidian/plugins/<plugin-id>/`（Carrot Home 为 `carrot-home`，TaskNotes 为 `tasknotes`，Git 为 `obsidian-git`），然后在 Obsidian 的社区插件中启用。库内的 `community-plugins.json` 和插件 `data.json` 已保存启用列表与初始配置。

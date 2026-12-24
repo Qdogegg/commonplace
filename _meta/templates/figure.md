@@ -1,6 +1,6 @@
 ---
 type: figure
-status: draft
+state: draft
 project: thesis
 owner: ""
 created: "{{date}}"

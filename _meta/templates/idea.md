@@ -1,6 +1,6 @@
 ---
 type: idea
-status: proposed
+state: proposed
 project: thesis
 owner: ""
 created: "{{date}}"

@@ -33,14 +33,14 @@
 | --- | --- |
 | `id` | 稳定 ID，例如 `idea-2026-001`；创建后不改 |
 | `type` | `paper`、`idea`、`experiment`、`formula`、`figure`、`meeting`、`project` |
-| `status` | 当前状态，取值见下 |
+| `state` | 当前阶段，取值见下（**不要用 `status`**，见下方说明） |
 | `project` | 项目目录名，如 `thesis` |
 | `owner` | 负责人（稳定用户名），不要填 AI 或空白账号 |
 | `created` / `updated` | ISO 日期 |
 | `sources` | citekey 或内部记录链接的列表 |
 | `citekey` | 仅论文卡片：与 Zotero Better BibTeX 一致的 citekey |
 
-可用状态：
+可用阶段：
 
 - `paper`: `queued` → `reading` → `read` → `archived`
 - `idea`: `proposed` → `testing` → `supported` / `rejected` → `archived`
@@ -50,7 +50,9 @@
 - `meeting`: `final`
 - `project`: `active` / `paused` / `done` / `archived`
 
-**例外：** `tasks/` 中的任务文件由 TaskNotes 管理，使用它的字段（`title`、`status`、`priority`、`due`、`scheduled`、`tags`、`dateCreated` 等），不要套用上面的手写笔记字段。看板和插件可能写入额外字段，保留即可。
+**重要：手写笔记不要使用 `status` 字段，改用 `state`。** Carrot Home 2.2.4 的任务看板会把任何带 `status` frontmatter 的笔记当作任务；这是实际集成测试发现的字段冲突。也不要在普通笔记里使用 TaskNotes 的任务字段（`priority`、`due`、`scheduled`、`timeEstimate`、`recurrence` 等），除非它确实是任务。
+
+**例外：** `tasks/` 中的任务文件由 TaskNotes 管理，使用它的字段（`title`、`status`、`priority`、`due`、`scheduled`、`tags`、`dateCreated` 等），不要套用上面的手写笔记字段。看板和插件可能写入额外字段，保留即可。普通笔记的 `state` 不会出现在任务看板中。
 
 ## 4. 论文卡片
 
