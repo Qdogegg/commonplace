@@ -1,0 +1,50 @@
+# --- Obsidian: machine-local state and caches --------------------------------
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/graph.json
+.obsidian/cache/
+.obsidian/plugins/carrot-home/top-area.json
+.trash/
+
+# Third-party plugin binaries. Pinned releases and checksums: _meta/plugins.md
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+
+# --- OS / editor -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+.~lock.*
+
+# --- Secrets / local environments -------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.Rproj.user/
+.Rhistory
+
+# --- LaTeX build intermediates ------------------------------------------------
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# TaskNotes / mdbase internal state (only present if the plugin creates it)
+.tasknotes/

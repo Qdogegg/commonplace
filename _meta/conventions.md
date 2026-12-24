@@ -1,0 +1,73 @@
+# 研究笔记约定
+
+## 1. 事实源与证据
+
+- 仓库里的 Markdown 是唯一事实源；Obsidian 视图、Carrot Home 看板、Zotero 高亮、AI 对话都不是唯一副本。
+- 写清三类内容：**观测（observation）**、**推断（inference）**、**假设（hypothesis）**。不能把推断或假设写成已验证结论。
+- 关键判断必须有证据：论文用 `citekey` + 页码/图号；实验用 `projects/thesis/experiments/` 中的记录链接；数据用 `data/README.md` 中的数据集 ID。没有证据写 `TODO` 或开放问题。
+- AI 生成的内容先当草稿；人工核对后，才可以把状态改为已验证或接受。推翻旧结论时保留旧记录并注明被谁替代。
+
+## 2. 规范格式
+
+| 内容 | 规范格式 | 存放位置 |
+| --- | --- | --- |
+| 论文卡片、观点、实验、公式、图注、会议纪要 | Markdown + YAML frontmatter | 对应目录 |
+| 公式、推导 | Markdown 中的 LaTeX 数学 | 笔记正文或 `projects/thesis/formulas/` |
+| 流程图/概念关系 | Markdown 中的 Mermaid 代码块 | 笔记正文 |
+| 正式论文稿 | LaTeX `.tex` + BibTeX `.bib` | `projects/thesis/paper/` |
+| 参考文献元数据 | `.bib`（Zotero + Better BibTeX 导出） | `references.bib` |
+| 结果图、图标 | 代码生成的 SVG/PDF；小图标 SVG | `projects/thesis/figures/` |
+| 小型表格 | Markdown 表格；必要时 CSV/JSON/YAML | 相关项目目录 |
+| 原始数据、大图、模型权重 | 外部存储，不在 Git | 只写清单：`projects/thesis/data/README.md` |
+| 外部论文 PDF | PDF 阅读件 | `literature/<citekey>/paper.pdf`，走 Git LFS |
+
+统一使用 UTF-8 和 LF 换行。日期统一 `YYYY-MM-DD`。目录和手写文件名建议小写 ASCII 短横线（`zhang2025-catalyst.md`），中文标题放正文标题和 `aliases`。不要把表格或公式保存成截图。
+
+正文链接使用**标准相对 Markdown 链接**，不要用 `[[双链]]`。TaskNotes 自己写入项目字段的链接由插件管理，不受此条影响。附件默认放 `_assets/`；论文 PDF 和其卡片放同一个 `<citekey>/` 目录。
+
+## 3. Frontmatter（手写笔记）
+
+尽量只用以下字段，保持机器可读和稳定：
+
+| 字段 | 含义 |
+| --- | --- |
+| `id` | 稳定 ID，例如 `idea-2026-001`；创建后不改 |
+| `type` | `paper`、`idea`、`experiment`、`formula`、`figure`、`meeting`、`project` |
+| `status` | 当前状态，取值见下 |
+| `project` | 项目目录名，如 `thesis` |
+| `owner` | 负责人（稳定用户名），不要填 AI 或空白账号 |
+| `created` / `updated` | ISO 日期 |
+| `sources` | citekey 或内部记录链接的列表 |
+| `citekey` | 仅论文卡片：与 Zotero Better BibTeX 一致的 citekey |
+
+可用状态：
+
+- `paper`: `queued` → `reading` → `read` → `archived`
+- `idea`: `proposed` → `testing` → `supported` / `rejected` → `archived`
+- `experiment`: `planned` → `running` → `done` / `failed` / `blocked`
+- `formula`: `draft` → `checked` → `superseded`
+- `figure`: `draft` → `reviewed` → `final`
+- `meeting`: `final`
+- `project`: `active` / `paused` / `done` / `archived`
+
+**例外：** `tasks/` 中的任务文件由 TaskNotes 管理，使用它的字段（`title`、`status`、`priority`、`due`、`scheduled`、`tags`、`dateCreated` 等），不要套用上面的手写笔记字段。看板和插件可能写入额外字段，保留即可。
+
+## 4. 论文卡片
+
+每篇论文一个目录：`literature/<citekey>/<citekey>.md` 和 `paper.pdf`（若可得）。citekey 固定不变，同时写进论文卡片和 Zotero。卡片应包含：一句话贡献、研究问题、方法、关键证据及页码/图号、局限、与我们项目的可检验联系、下一步。
+
+**PDF 是证据归档，Markdown 卡片是 AI 默认读取的知识接口。** AI 需要核实时再读取 PDF 指定页；不得只凭摘要或模型记忆补文献详情。
+
+## 5. 公式、图表与代码的可复现要求
+
+- 公式：表达式、符号定义、假设、推导、代码实现与数值校验至少各一行；符号沿用项目记号表，发现不一致先记录冲突。
+- 图：每张图有图注和结论、生成脚本路径、生成它的代码 commit、数据版本和审阅状态。图由代码生成，不手工改数据图。
+- 实验：目的、变量、数据版本、代码 commit、运行命令、观测结果、解释、结论与下一步。失败也记录。
+- 代码：放在 `projects/thesis/code/` 或独立仓库；记录环境锁定文件与一键复现命令，绝不提交数据、模型权重、虚拟环境和密钥。
+- 大数据：把数据集 ID、位置/DOI、版本或日期、校验和、访问方式写入 `projects/thesis/data/README.md`。仓库里不保存原始数据本身。
+
+## 6. AI 协作
+
+AI 默认只读 Markdown 卡片和项目索引，不把所有 PDF 一次性读入上下文；涉及数字、引用、公式时须给出处。AI 的改动走分支，人审阅证据和 diff 后再合并。`AGENTS.md` 是给 AI 的硬约束。
+
+任务由 `tasks/` 下的 TaskNotes 文件驱动，可在 Carrot Home 首页任务看板查看、拖拽状态、设置优先级和截止日期。任务也是普通 Markdown + YAML，AI 可以读取；需要修改时保留 TaskNotes 字段并优先通过其 UI 完成。
