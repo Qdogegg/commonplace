@@ -10,17 +10,20 @@
 - [任务看板说明](tasks/README.md)
 - [LaTeX 论文稿](projects/thesis/paper/main.tex)
 - [插件与版本记录](_meta/plugins.md)
+- [官方 Obsidian Connectors 与 DSH](_meta/connectors.md)
+- [仓库内 LaTeX 编译器说明](tools/tex/README.md)
 
 ## 工具分工
 
 | 工具 | 职责 |
 | --- | --- |
-| Obsidian | 读写 Markdown、显示任务看板、管理链接 |
+| Obsidian + 官方 Connectors | 读写 Markdown、显示任务看板与甘特图；官方 Agent Skills 已接入 DSH |
 | Carrot Home 2.2.4 | Obsidian 首页；任务看板卡片读取 TaskNotes 的数据 |
 | TaskNotes 4.13.1 | 把每个任务存成独立 Markdown 文件（YAML frontmatter），驱动看板和番茄钟 |
-| Git | 版本、分支、协作与回退；本地仓库已初始化，远端待配置 |
+| Carrot Gantt 1.2.6 | 读取 TaskNotes 任务和项目笔记，在首页显示项目时间线 |
+| Git | 版本、分支、协作与回退；已关联私有远端 `Qdogegg/graduation-thesis` |
 | Zotero | 读论文、做高亮；不是知识的事实源，导出 `references.bib` 和笔记到仓库 |
-| LaTeX | 正式论文稿；正文源文件在仓库，编译产物 PDF 不进事实源 |
+| LaTeX | 正式论文稿；由仓库 `tools/tex/` 内置的 Tectonic 0.17.0 编译，源文件与编译器一起版本化 |
 | AI agent | 读写纯文本、生成草稿和代码；由人审阅 `git diff` 后接受 |
 
 ## 目录
@@ -41,6 +44,8 @@
 │  ├─ formulas/              # 公式推导与校验
 │  └─ data/README.md         # 外部数据清单，不放原始数据
 ├─ tasks/                    # TaskNotes 任务文件（Carrot Home 看板的数据源）
+├─ tools/tex/                # 仓库内便携 LaTeX 编译器与编译脚本
+├─ .agents/skills/           # 官方 Obsidian Connector skills（项目级，供 DSH 等自动发现）
 ├─ meetings/                 # 会议纪要
 ├─ _meta/                    # 模板、约定、插件版本
 ├─ _inbox/                   # 临时收件箱
@@ -51,17 +56,28 @@
 ## 日常工作流
 
 1. 用 Obsidian 的“模板：插入模板”新建论文卡片、想法、实验或公式；模板位于 `_meta/templates/`。
-2. 在 Carrot Home 首页的任务看板分配、排期和推进任务；每完成一项，把结论写回对应笔记或实验记录。
+2. 在 Carrot Home 的任务看板分配并推进任务；在项目甘特图中给任务排期、关联到项目。每完成一项，把结论写回对应笔记或实验记录。
 3. 每篇外部论文：Zotero 阅读 → 在 `literature/<citekey>/` 保存 PDF 与同名 Markdown 卡片 → 把 citekey 写入 `references.bib`。
 4. AI 的改动先在分支上进行，人检查 diff 与原始证据后再合并。合入前不要标 `verified`。
 5. 每次提交小步、信息具体；每次论文投稿或重要汇报打标签，如 `submission-2026-12-24`。
+6. 编译论文：在仓库根目录运行 `.\tools\tex\build-thesis.cmd`（加 `-Open` 可打开生成的 PDF）。
 
 ## 文件、PDF 与同步边界
 
 - 规范格式是 Markdown + YAML + LaTeX + Mermaid + BibTeX + SVG/PDF；不同时维护 Word/PPT/Excel 副本。
 - 大数据（原始数据、大图、模型权重、数据库）不进入 Git，只在 `projects/thesis/data/README.md` 记录位置、版本或 DOI、校验和与访问方式。
-- 必须进仓库的二进制文件（论文 PDF、必要的位图）走 Git LFS。当前仓库已写好规则，但远端需支持 LFS。
+- 必须进仓库的二进制文件（论文 PDF、必要的位图、仓库内置的 TeX 编译器）走 Git LFS；远端 GitHub 已开启 LFS。
 - 不要把 Zotero 数据库、插件缓存、API key、未脱敏数据放进仓库。
-- 远端地址尚未配置。确定学校 GitLab/Gitea、组内 Git 服务或私有 GitHub 后，用 `git remote add origin <url>` 关联并推送。
+- 远端的 `origin` 已关联到私有仓库 **https://github.com/Qdogegg/graduation-thesis**（`main` 分支）。
 
-> 当前这台电脑没有把 LaTeX 编译器加入 PATH，`main.tex` 尚未编译验证；模板使用 XeLaTeX + `ctexart`。
+## LaTeX
+
+仓库自带 **Tectonic 0.17.0（Windows x64）**，无需另装 TeX Live/MiKTeX。运行 `.\tools\tex\build-thesis.cmd`，输出在 `projects/thesis/paper/build/main.pdf`；首次编译联网下载开放宏包并缓存。完整说明、来源、哈希与跨平台注意事项见 [`tools/tex/README.md`](tools/tex/README.md)。Tectonic 可执行文件通过 Git LFS 保存。
+
+## 任务看板与项目甘特图
+
+- 任务：用 Carrot Home 的“任务看板”新建、拖拽、排期、完成；每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
+- 项目：`projects/thesis/README.md` 已设置 `title: 毕业设计`、`carrotProject: true`，并注册到 Carrot Gantt（配置保存在 `.obsidian/plugins/carrot-gantt/data.json`）。
+- 排期：在 Carrot Gantt 的项目行点击“+ 任务”可直接新建并自动关联项目；也可在 TaskNotes 中把任务的 `projects` 指向该项目笔记。
+- 分工：团队可在任务标题中带负责人（或正文首行写 `负责人：姓名`）；若以后需要负责人筛选，再加统一的 TaskNotes 自定义字段。
+- 新增项目：在 Carrot Gantt 顶部“+ 项目 → 新建项目”或“添加已有项目”完成。

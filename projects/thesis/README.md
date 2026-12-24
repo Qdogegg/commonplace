@@ -1,10 +1,12 @@
 ---
+title: 毕业设计
 type: project
 state: active
 project: thesis
 owner: ""
 created: 2026-12-24
 updated: 2026-12-24
+carrotProject: true
 ---
 
 # 毕业设计
@@ -23,11 +25,11 @@ updated: 2026-12-24
 
 ## 决策记录
 
-- 2026-12-24：采用仓库优先的 Markdown + YAML + LaTeX 工作流；任务由 Carrot Home + TaskNotes 管理。
+- 2026-12-24：采用仓库优先的 Markdown + YAML + LaTeX 工作流；任务由 Carrot Home + TaskNotes 管理，本项目同时注册为 Carrot Gantt 项目（`title: 毕业设计`、`carrotProject: true`）。
 
 ## 下一步
 
-- 在 Carrot Home 首页任务看板中维护当前任务；这里只保留方向性的下一步，不复制完整任务列表。
+- 在 Carrot Home 任务看板中维护当前任务；在 Carrot Gantt 的“毕业设计”项目中排期和分工。这里只保留方向性的下一步，不复制完整任务列表。
 
 ## 入口
 

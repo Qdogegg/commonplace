@@ -10,5 +10,8 @@
 *.tif filter=lfs diff=lfs merge=lfs -text
 *.tiff filter=lfs diff=lfs merge=lfs -text
 
+# Vendored portable LaTeX compiler (Windows x64). See tools/tex/README.md.
+tools/tex/tectonic.exe filter=lfs diff=lfs merge=lfs -text
+
 # Small vector assets are text. Keep them in normal Git.
 *.svg text eol=lf

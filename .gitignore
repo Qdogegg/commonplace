@@ -49,3 +49,6 @@ __pycache__/
 
 # TaskNotes / mdbase internal state (only present if the plugin creates it)
 .tasknotes/
+
+# --- LaTeX build output (ignored; regenerate with tools/tex/build-thesis.cmd) ----
+projects/thesis/paper/build/

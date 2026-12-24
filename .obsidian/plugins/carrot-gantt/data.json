@@ -1,0 +1,27 @@
+{
+  "cellWidth": 34,
+  "dataSource": "dashboard",
+  "projects": [
+    {
+      "id": "project-my1bxxgy-6301",
+      "key": "file:projects/thesis/README.md",
+      "title": "毕业设计",
+      "color": "#8ec723",
+      "notes": "",
+      "notePath": "projects/thesis/README.md",
+      "rawValue": "[毕业设计](projects/thesis/README.md)"
+    }
+  ],
+  "taskSortMode": "smart",
+  "taskOrder": {},
+  "projectSortMode": "urgent",
+  "projectViewState": {},
+  "completedProjectsExpanded": false,
+  "showCompletedTasks": true,
+  "showWeekendShading": true,
+  "archivedProjectsExpanded": false,
+  "focusTodayOnOpen": true,
+  "rangePastDays": 14,
+  "rangeFutureDays": 60,
+  "timelineExtendDays": 45
+}
