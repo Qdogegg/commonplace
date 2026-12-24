@@ -21,7 +21,7 @@
 | Carrot Home 2.2.4 | Obsidian 首页；任务看板卡片读取 TaskNotes 的数据 |
 | TaskNotes 4.13.1 | 把每个任务存成独立 Markdown 文件（YAML frontmatter），驱动看板和番茄钟 |
 | Carrot Gantt 1.2.6 | 读取 TaskNotes 任务和项目笔记，在首页显示项目时间线 |
-| Git | 版本、分支、协作与回退；已关联私有远端 `Qdogegg/graduation-thesis` |
+| Git | 版本、分支、协作与回退；已关联远端 `Qdogegg/commonplace` |
 | Zotero | 读论文、做高亮；不是知识的事实源，导出 `references.bib` 和笔记到仓库 |
 | LaTeX | 正式论文稿；由仓库 `tools/tex/` 内置的 Tectonic 0.17.0 编译，源文件与编译器一起版本化 |
 | AI agent | 读写纯文本、生成草稿和代码；由人审阅 `git diff` 后接受 |
@@ -68,7 +68,7 @@
 - 大数据（原始数据、大图、模型权重、数据库）不进入 Git，只在 `projects/thesis/data/README.md` 记录位置、版本或 DOI、校验和与访问方式。
 - 必须进仓库的二进制文件（论文 PDF、必要的位图、仓库内置的 TeX 编译器）走 Git LFS；远端 GitHub 已开启 LFS。
 - 不要把 Zotero 数据库、插件缓存、API key、未脱敏数据放进仓库。
-- 远端的 `origin` 已关联到私有仓库 **https://github.com/Qdogegg/graduation-thesis**（`main` 分支）。
+- 远端的 `origin` 已关联到公开仓库 **https://github.com/Qdogegg/commonplace**（`main` 分支）。仓库公开可见，**不要提交密钥、未公开数据、个人敏感信息或无权再分发的 PDF**；对外分享的论文 PDF 仅使用开放许可版本或自制预印本。
 
 ## LaTeX
 

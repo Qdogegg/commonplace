@@ -15,7 +15,11 @@
   "taskSortMode": "smart",
   "taskOrder": {},
   "projectSortMode": "urgent",
-  "projectViewState": {},
+  "projectViewState": {
+    "file:projects/thesis/README.md": {
+      "collapsed": false
+    }
+  },
   "completedProjectsExpanded": false,
   "showCompletedTasks": true,
   "showWeekendShading": true,
