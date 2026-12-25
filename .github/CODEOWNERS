@@ -1,0 +1,9 @@
+# Default reviewers: Q (maintainer) and tofu.
+# GitHub requests these reviewers automatically for matching pull requests.
+* @Qdogegg @tofuliuo
+
+# Personal writing areas: the member and Q review changes there.
+/people/tofu/ @tofuliuo @Qdogegg
+
+# TODO when qiuli's GitHub username is confirmed:
+#   add the handle to the default line above and add an explicit line for /people/qiuli/.

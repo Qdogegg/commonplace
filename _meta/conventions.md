@@ -25,6 +25,8 @@
 
 正文链接使用**标准相对 Markdown 链接**，不要用 `[[双链]]`。TaskNotes 自己写入项目字段的链接由插件管理，不受此条影响。附件默认放 `_assets/`；论文 PDF 和其卡片放同一个 `<citekey>/` 目录。
 
+每个成员还有一个个人写入区：`people/<成员>/`（当前为 `people/tofu/`、`people/qiuli/`、`people/q/`）。个人草稿归成员本人维护，其他人和 AI 默认只读；它只是写入分区，**不是隐私隔离**（仓库为 public）。个人区的带 frontmatter 笔记必须令 `owner` 等于文件夹名，并且仍用 `state` 而不是 `status`。共享文件与个人区之间的提升由成员通过 PR 完成。
+
 ## 3. Frontmatter（手写笔记）
 
 尽量只用以下字段，保持机器可读和稳定：
@@ -32,14 +34,14 @@
 | 字段 | 含义 |
 | --- | --- |
 | `id` | 稳定 ID，例如 `idea-2026-001`；创建后不改 |
-| `type` | `paper`、`idea`、`experiment`、`formula`、`figure`、`meeting`、`project` |
+| `type` | `paper`、`idea`、`experiment`、`formula`、`figure`、`meeting`、`project`、`note` |
 | `state` | 当前阶段，取值见下（**不要用 `status`**，见下方说明） |
 | `project` | 项目目录名，如 `thesis` |
-| `owner` | 负责人（稳定用户名），不要填 AI 或空白账号 |
+| `owner` | 负责人（稳定用户名）：`tofu`、`qiuli`、`q`；个人区必须与所在文件夹一致，不要填 AI |
 | `created` / `updated` | ISO 日期 |
 | `sources` | citekey 或内部记录链接的列表 |
 | `citekey` | 仅论文卡片：与 Zotero Better BibTeX 一致的 citekey |
-| `title` | 仅论文卡片：完整标题 |
+| `title` | 笔记标题（推荐）；论文卡片必须填写完整标题 |
 | `authors` | 仅论文卡片：作者列表 |
 | `year` | 仅论文卡片：发表年份（整数） |
 | `venue` | 仅论文卡片：期刊或会议名称；预印本写 `arXiv preprint` |
@@ -53,7 +55,8 @@
 - `formula`: `draft` → `checked` → `superseded`
 - `figure`: `draft` → `reviewed` → `final`
 - `meeting`: `final`
-- `project`: `active` / `paused` / `done` / `archived`
+- `project`: `planned` / `active` / `paused` / `done` / `archived`
+- `note`: `draft` → `active` → `archived`
 
 **重要：手写笔记不要使用 `status` 字段，改用 `state`。** Carrot Home 2.2.4 的任务看板会把任何带 `status` frontmatter 的笔记当作任务；这是实际集成测试发现的字段冲突。也不要在普通笔记里使用 TaskNotes 的任务字段（`priority`、`due`、`scheduled`、`timeEstimate`、`recurrence` 等），除非它确实是任务。
 
@@ -77,6 +80,8 @@
 
 ## 6. AI 协作
 
-AI 默认只读 Markdown 卡片和项目索引，不把所有 PDF 一次性读入上下文；涉及数字、引用、公式时须给出处。AI 的改动走分支，人审阅证据和 diff 后再合并。`AGENTS.md` 是给 AI 的硬约束。
+AI 默认只读 Markdown 卡片和项目索引，不把所有 PDF 一次性读入上下文；涉及数字、引用、公式时须给出处。AI 的改动走分支，人审阅证据和 diff 后再合并。`AGENTS.md` 是给 AI 的硬约束。其他成员的个人目录（`people/<成员>/`）默认只读，除非本人明确授权。
 
 任务由 `tasks/` 下的 TaskNotes 文件驱动，可在 Carrot Home 首页任务看板查看、拖拽状态、设置优先级和截止日期。任务也是普通 Markdown + YAML，AI 可以读取；需要修改时保留 TaskNotes 字段并优先通过其 UI 完成。
+
+提交前（或至少发起 PR 时）运行 `python tools/validate_vault.py`；GitHub Actions 也自动运行同一脚本，检查 frontmatter 类型与状态、普通笔记的保留字段、相对链接、论文 citekey 与 `references.bib`。本地需先安装 PyYAML（`pip install PyYAML`）。

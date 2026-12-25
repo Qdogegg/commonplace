@@ -9,6 +9,7 @@ This is a human-in-the-loop graduate research repository. The repository is the 
 - **Do not overwrite accepted decisions or prior evidence.** Add new findings, mark superseded claims, and link to the replacement. Keep rejected ideas and failed experiments.
 - **Never edit PDFs, raw data, model weights, or `.obsidian/plugins/*/main.js` / `styles.css`.** Raw data live outside Git; only the manifest in `projects/thesis/data/README.md` is edited.
 - **Task files in `tasks/` are owned by TaskNotes.** Preserve plugin-managed frontmatter (`tags`, `status`, `priority`, dates, recurrence, IDs, etc.). Prefer changing task status and dates through Carrot Home or TaskNotes, not by ad-hoc regex rewrites.
+- **Personal areas are owned by their member.** `people/tofu/`, `people/qiuli/`, and `people/q/` belong to those members; other agents may read them but must not rewrite them unless the user explicitly asks. Personal ≠ private: this repository is public; never put secrets there. Imported notes use `owner` equal to the folder name and `state` rather than `status`.
 - **The project note `projects/thesis/README.md` is registered with Carrot Gantt.** Preserve `title`, `carrotProject`, and any Gantt/TaskNotes-managed fields; manage project schedules through the Gantt UI.
 - **Do not commit secrets or personal/sensitive data.** No API keys, passwords, `.env`, Zotero databases, or restricted datasets. If a secret reaches Git history, treat it as compromised and rotate it.
 - **Git:** work on a branch such as `ai/<topic>` or an isolated worktree; never force-push `main`. Human reviews `git diff` before merge. Keep unrelated user edits untouched.
@@ -31,3 +32,4 @@ This is a human-in-the-loop graduate research repository. The repository is the 
 3. Related project README or index is updated when a major question, decision, or artifact changes.
 4. Any LaTeX change is compiled with `tools/tex/build-thesis.cmd`; code is checked with its build/test command. Record unverified items explicitly.
 5. The human reviewer can understand the change from the Git diff and commit message.
+6. Run `python tools/validate_vault.py`; it must report `0 error(s)` before opening or merging a PR.

@@ -1,0 +1,110 @@
+# 协作者本地 Agent 安装手册（DSH）
+
+适用范围：在 Windows 10/11 x64 上克隆本仓库并使用 **DeepSeek Harness（DSH）桌面端** 做本地 AI 助手。整个过程不需要共享 Q 的账号、API key 或 profile；每个人使用自己的 GitHub 与模型凭据。
+
+## 1. 先准备仓库和 Obsidian
+
+按 [团队简要说明书](team-guide.md) 完成：
+
+- 安装 Git for Windows（含 Git LFS），`git lfs install`；
+- clone `https://github.com/Qdogegg/commonplace.git` 并 `git lfs pull`；
+- 安装 Obsidian 和四个固定版本插件，确认能打开任务看板/甘特图。
+
+在 PowerShell 中先用下面命令确认基本环境：
+
+```powershell
+git --version
+git lfs version
+python --version
+obsidian version
+```
+
+`obsidian` 命令目前是可选的：如果还不方便配置，可以直接往下做；DSH 仍能直接读写仓库文件。
+
+## 2. 安装并配置 Obsidian CLI（可选）
+
+如果希望 agent 使用 `obsidian-cli` 等官方 skill：
+
+1. 从 [Obsidian 官网](https://obsidian.md/)安装较新的桌面版，打开本仓库。
+2. 在 Obsidian 设置里打开**命令行界面（CLI）**，点击“注册”把 `obsidian` 命令注册到 PATH。
+3. 关闭并重开 PowerShell，然后用实际仓库名验证：
+
+   ```powershell
+   obsidian version
+   obsidian vaults verbose
+   ```
+
+   克隆目录如果叫 `commonplace`，后面调用时一般用 `vault="commonplace"`；如果本地重命名成了 `毕业设计`，用新的目录名。旧版本可能出现 “installer is out of date” 提示，更新安装器即可。
+
+## 3. 安装 DSH 桌面端
+
+1. 从官方下载页 [deepseek.com/download](https://www.deepseek.com/download/) 下载 **DeepSeek Harness Windows 桌面端**并安装。桌面安装包自带运行环境，不需要单独安装 Node.js。
+2. 启动 DSH，在模型设置里配置自己的 DeepSeek API key 或其他模型提供商。**API key 只保存在 DSH 自己的配置/凭据存储里，不要写进这个公开仓库，也不要粘贴到笔记里。**
+3. 在 DSH 中添加/选择工作区：本地 clone 的仓库根目录（含 `README.md`、`AGENTS.md`、`.agents/skills/` 的那一层）。
+4. 新开一个会话，先发一条只读检查：
+
+   > 请先阅读 README.md、AGENTS.md、docs/team-guide.md 和 _meta/conventions.md，然后概括：这个仓库的目录职责、写作硬规则、哪些文件不能由 AI 修改、提交前要做哪些验证。先不要修改任何文件。
+
+   DSH 在仓库工作区里会自动参考 `AGENTS.md`；开头显式让 agent 阅读，可以防止遗漏。确认它没有把论文摘要、页码或实验数据编造成事实。
+
+## 4. 让 agent 使用官方 Obsidian skills
+
+仓库的 `.agents/skills/` 已包含一套官方 `obsidianmd/obsidian-skills`（v1.2.4，本项目级副本）：`obsidian-markdown`、`obsidian-bases`、`json-canvas`、`obsidian-cli`、`obsidian-headless`、`defuddle`、`knap`。DSH 以仓库根目录为工作区时会自动发现项目级 skills。
+
+如果你的客户端没有发现：
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.dsh\skills" | Out-Null
+Copy-Item -Recurse -Force ".agents\skills\*" "$HOME\.dsh\skills\"
+```
+
+然后重开一个会话。某些 skill 需要额外工具时（例如 Obsidian CLI 或 Defuddle CLI），再按该 skill 的说明安装。
+
+## 5. 第一次让 agent 修改文件前
+
+先建一个独立分支，避免 AI 直接改 `main`：
+
+```powershell
+git switch -c ai/短主题
+```
+
+安全约定：
+
+- agent 的规则来源是 `AGENTS.md`：不编造文献/页码/实验，不覆盖既有结论，不改 PDF、原始数据和插件二进制，不提交密钥。
+- 个人笔记只写自己的 `people/<成员>/`；其他人的个人目录不要自动重写，只读或提建议。
+- DSH 输出先当草稿；人工看 `git diff` 和原始证据后再接受。未核验不要改成 verified/已确认。
+- 任务由 Carrot Home/TaskNotes 管理；不要让 agent 用正则重写 `tasks/` 里的状态字段。
+- 研究结论、实验分析写进仓库；聊天记录不是事实源。
+
+让 agent 做完改动后，运行自动校验：
+
+```powershell
+python -m pip install PyYAML
+python tools/validate_vault.py
+```
+
+预期输出 `0 error(s)`。然后自己看 diff，提交并推送分支；在 GitHub 开 PR，等待自动 CODEOWNERS 审阅和队友批准。不要直接向 `main` 强推。
+
+## 6. 安装验收清单
+
+- [ ] `git lfs pull` 后 `literature/*/paper.pdf` 能打开；
+- [ ] Obsidian 能看到 Carrot Home、任务看板、项目“毕业设计”的甘特图；
+- [ ] `obsidian version` 可用（可选；不可用不影响直接读写文件）；
+- [ ] DSH 能选择本仓库为工作区，且只读检查回答引用了 `AGENTS.md` 规则；
+- [ ] 会话中能看到或加载 `.agents/skills`；没有时已复制到 `%USERPROFILE%\.dsh\skills\`；
+- [ ] `python tools/validate_vault.py` 输出 `0 error(s)`；
+- [ ] 你会先 `git switch -c ai/<topic>`，看 diff，开 PR；不会把 API key 写进仓库。
+
+## 7. 常见问题
+
+| 现象 | 处理 |
+| --- | --- |
+| PDF 打不开或只有几百字节 | `git lfs install`，然后 `git lfs pull` |
+| 插件/看板/甘特图缺失 | 安装固定版本的四个插件；不要升级 TaskNotes 到 5.x |
+| `obsidian` 命令找不到 | 在 Obsidian 设置里启用 CLI 并注册，重开终端；或先跳过 CLI，让 DSH 直接读写文件 |
+| DSH 没发现 skills | 重开工作区；或执行上面第 4 步复制到用户级 skills 目录 |
+| `validate_vault.py` 报 `No module named yaml` | `python -m pip install PyYAML` |
+| Agent 想直接改其他成员目录或 `main` | 停止，改在自己的分支；只读别人目录。让它在自己的 `ai/<topic>` 分支上提 PR |
+| 模型/工具要求把 API key 填进仓库 | 不要。只在 DSH 自己的设置或环境变量的本地配置里填写；仓库已 `.gitignore` 忽略常见密钥文件，但不能代替谨慎 |
+
+DSH 仍在快速迭代；如果界面文字和本手册不同，以当前官方版本为准。安装或权限有疑问先找 Q；不要把整个 DSH profile 或凭据目录压缩进仓库。
