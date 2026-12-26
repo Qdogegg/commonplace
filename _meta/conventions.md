@@ -62,7 +62,7 @@
 
 **例外：** `tasks/` 中的任务文件由 TaskNotes 管理，使用它的字段（`title`、`status`、`priority`、`due`、`scheduled`、`tags`、`dateCreated` 等），不要套用上面的手写笔记字段。看板和插件可能写入额外字段，保留即可。普通笔记的 `state` 不会出现在任务看板中。
 
-任务负责人使用 TaskNotes 自定义字段「负责人」，其底层键是 `content_accounts`（列表）；Carrot Home 的「账号」选择器读写同一个字段。当前成员 ID 只有 `tofu`、`qiuli`、`q`（界面显示名为 tofu、qiuli、Q），每个任务通常只放一个主负责人。它和手写笔记的 `owner` 不是同一个字段；不要给任务手写 `owner` 或旧的 `[姓名]` 标题前缀。
+任务负责人使用 TaskNotes 自定义字段「负责人」，其底层键是 `content_accounts`（列表）；Carrot Home 的「账号」选择器读写同一个字段。当前成员 ID 只有 `tofu`、`qiuli`、`Q`，每个任务通常只放一个主负责人。它和手写笔记的 `owner` 不是同一个字段；不要给任务手写 `owner` 或旧的 `[姓名]` 标题前缀。
 
 ## 4. 论文卡片
 

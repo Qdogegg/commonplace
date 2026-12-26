@@ -85,7 +85,7 @@
 - 任务：用 Carrot Home 的“任务看板”新建、拖拽、排期、完成；每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
 - 项目：`projects/thesis/README.md` 已设置 `title: 毕业设计`、`carrotProject: true`，并注册到 Carrot Gantt（配置保存在 `.obsidian/plugins/carrot-gantt/data.json`）。
 - 排期：在 Carrot Gantt 的项目行点击“+ 任务”可直接新建并自动关联项目；也可在 TaskNotes 中把任务的 `projects` 指向该项目笔记。
-- 分工：在 Carrot Home 的“＋”新建窗口中，把「账号归属」选为「指定账号」，再从「账号」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「账号」筛选。一个任务只设一个主负责人。审阅、权限和格式检查由 CODEOWNERS、分支保护和 GitHub Actions 自动完成。
+- 分工：在 Carrot Home 的“＋”新建窗口中，把「账号归属」选为「指定账号」，再从「账号」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「账号」筛选。一个任务只设一个主负责人。审阅、权限和格式检查由 CODEOWNERS、分支保护和 GitHub Actions 自动完成。
 - 新增项目：在 Carrot Gantt 顶部“+ 项目 → 新建项目”或“添加已有项目”完成。
 
 ## 团队协作自动化

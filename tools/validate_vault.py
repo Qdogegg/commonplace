@@ -42,7 +42,7 @@ RESERVED_TASK_FIELDS = {
 }
 
 TASK_STATES = {"open", "in-progress", "done", "none"}
-ASSIGNEES = {"tofu", "qiuli", "q"}
+ASSIGNEES = {"tofu", "qiuli", "Q"}
 SKIP_TOP_LEVEL = {".git", ".obsidian", ".agents", "_meta"}
 
 errors: list[str] = []
@@ -177,7 +177,7 @@ def check_task(path: Path, text: str) -> None:
         else:
             invalid = [str(value) for value in assignees if value not in ASSIGNEES]
             if invalid:
-                fail(path, f"unknown assignee ID(s): {', '.join(invalid)} (allowed: tofu, qiuli, q)")
+                fail(path, f"unknown assignee ID(s): {', '.join(invalid)} (allowed: tofu, qiuli, Q)")
 
 
 def check_bibliography(paper_keys: list[str]) -> None:

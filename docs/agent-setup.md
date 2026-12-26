@@ -73,7 +73,7 @@ git switch -c ai/短主题
 - agent 的规则来源是 `AGENTS.md`：不编造文献/页码/实验，不覆盖既有结论，不改 PDF、原始数据和插件二进制，不提交密钥。
 - 个人笔记只写自己的 `people/<成员>/`；其他人的个人目录不要自动重写，只读或提建议。
 - DSH 输出先当草稿；人工看 `git diff` 和原始证据后再接受。未核验不要改成 verified/已确认。
-- 任务由 Carrot Home/TaskNotes 管理；不要让 agent 用正则重写 `tasks/` 里的状态字段。任务的负责人存在 `content_accounts`（`tofu`、`qiuli`、`q`），是 Carrot Home「账号」和 TaskNotes「负责人」字段共用的数据；不要用普通笔记的 `owner` 字段覆盖它。
+- 任务由 Carrot Home/TaskNotes 管理；不要让 agent 用正则重写 `tasks/` 里的状态字段。任务的负责人存在 `content_accounts`（`tofu`、`qiuli`、`Q`），是 Carrot Home「账号」和 TaskNotes「负责人」字段共用的数据；不要用普通笔记的 `owner` 字段覆盖它。
 - 研究结论、实验分析写进仓库；聊天记录不是事实源。
 
 让 agent 做完改动后，运行自动校验：

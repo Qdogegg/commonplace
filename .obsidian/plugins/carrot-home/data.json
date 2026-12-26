@@ -236,6 +236,7 @@
   "maxWidth": 1600,
   "lastSeenVersion": "2.2.4",
   "setupStatus": "done",
+  "wereadApiKey": "",
   "homeToolbarActions": [
     {
       "id": "daily-note",
@@ -270,7 +271,7 @@
       "name": "qiuli"
     },
     {
-      "id": "q",
+      "id": "Q",
       "name": "Q"
     }
   ]
