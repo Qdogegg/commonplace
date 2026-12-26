@@ -93,9 +93,9 @@
           "w": 5,
           "h": 2,
           "fx": 0,
-          "fw": 0.43,
+          "fw": 0.42767787333854573,
           "fy": 0,
-          "fh": 200,
+          "fh": 189,
           "tileSize": 132,
           "tileAutoFlow": true,
           "links": [
@@ -104,21 +104,33 @@
               "label": "tofu 工作区",
               "icon": "user-round",
               "target": "people/tofu/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 1,
+              "row": 2,
+              "sizeW": 144,
+              "sizeH": 104
             },
             {
               "id": "nav-qiuli",
               "label": "qiuli 工作区",
               "icon": "user-round",
               "target": "people/qiuli/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 4,
+              "row": 2,
+              "sizeW": 128,
+              "sizeH": 112
             },
             {
               "id": "nav-q",
               "label": "Q 工作区",
               "icon": "user-round",
               "target": "people/q/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 7,
+              "row": 2,
+              "sizeW": 140,
+              "sizeH": 96
             }
           ]
         },
@@ -130,10 +142,10 @@
           "y": 0,
           "w": 7,
           "h": 2,
-          "fx": 0.44,
-          "fw": 0.56,
+          "fx": 0.4401876465989054,
+          "fw": 0.5598123534010946,
           "fy": 0,
-          "fh": 200,
+          "fh": 189,
           "tileSize": 100,
           "tileAutoFlow": true,
           "links": [
@@ -142,35 +154,45 @@
               "label": "公共区入口",
               "icon": "folder-open",
               "target": "shared/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 1,
+              "row": 2
             },
             {
               "id": "nav-project",
               "label": "项目总览",
               "icon": "flask-conical",
               "target": "projects/thesis/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 3,
+              "row": 2
             },
             {
               "id": "nav-literature",
               "label": "文献库",
               "icon": "library-big",
               "target": "literature/README.md",
-              "type": "note"
+              "type": "note",
+              "col": 5,
+              "row": 2
             },
             {
               "id": "nav-guide",
               "label": "团队手册",
               "icon": "book-open",
               "target": "docs/team-guide.md",
-              "type": "note"
+              "type": "note",
+              "col": 7,
+              "row": 2
             },
             {
               "id": "nav-agent",
               "label": "Agent 手册",
               "icon": "bot",
               "target": "docs/agent-setup.md",
-              "type": "note"
+              "type": "note",
+              "col": 9,
+              "row": 2
             }
           ]
         },
@@ -202,8 +224,8 @@
           "id": "card-mtcqx5it-2-1584",
           "fx": 0,
           "fw": 1,
-          "fy": 205,
-          "fh": 480
+          "fy": 204,
+          "fh": 407
         },
         {
           "kind": "leaf",
@@ -219,7 +241,7 @@
           "id": "card-hearth-gantt-1787917216",
           "fx": 0,
           "fw": 1,
-          "fy": 700,
+          "fy": 627,
           "fh": 520
         }
       ],
