@@ -106,7 +106,7 @@
               "target": "people/tofu/README.md",
               "type": "note",
               "col": 1,
-              "row": 2,
+              "row": 1,
               "sizeW": 144,
               "sizeH": 104
             },
@@ -116,8 +116,8 @@
               "icon": "user-round",
               "target": "people/qiuli/README.md",
               "type": "note",
-              "col": 4,
-              "row": 2,
+              "col": 7,
+              "row": 1,
               "sizeW": 128,
               "sizeH": 112
             },
@@ -127,8 +127,8 @@
               "icon": "user-round",
               "target": "people/q/README.md",
               "type": "note",
-              "col": 7,
-              "row": 2,
+              "col": 4,
+              "row": 1,
               "sizeW": 140,
               "sizeH": 96
             }
@@ -156,7 +156,7 @@
               "target": "shared/README.md",
               "type": "note",
               "col": 1,
-              "row": 2
+              "row": 1
             },
             {
               "id": "nav-project",
@@ -165,7 +165,7 @@
               "target": "projects/thesis/README.md",
               "type": "note",
               "col": 3,
-              "row": 2
+              "row": 1
             },
             {
               "id": "nav-literature",
@@ -174,7 +174,7 @@
               "target": "literature/README.md",
               "type": "note",
               "col": 5,
-              "row": 2
+              "row": 1
             },
             {
               "id": "nav-guide",
@@ -183,7 +183,7 @@
               "target": "docs/team-guide.md",
               "type": "note",
               "col": 7,
-              "row": 2
+              "row": 1
             },
             {
               "id": "nav-agent",
@@ -192,7 +192,9 @@
               "target": "docs/agent-setup.md",
               "type": "note",
               "col": 9,
-              "row": 2
+              "row": 1,
+              "sizeW": 88,
+              "sizeH": 72
             }
           ]
         },
