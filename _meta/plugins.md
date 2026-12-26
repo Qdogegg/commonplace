@@ -48,6 +48,7 @@
 ## 自动同步与团队首页配置
 
 - `.obsidian/plugins/obsidian-git/data.json` 已启用自动同步：启动时 pull、每 10 分钟 pull、每 15 分钟 commit-and-sync 当前分支（`autoSaveInterval: 15`, `autoPullInterval: 10`, `autoPullOnBoot: true`）。它随仓库分享给所有成员。
+- 状态栏可读性：`.obsidian/snippets/team-sync-badge.css` 把 Obsidian Git 的分支与同步状态做成两个彩色小标签；`.obsidian/appearance.json` 已启用该 snippet，`obsidian-git/data.json` 的 `changedFilesInStatusBar: true` 提供 `N 项变更` 计数。`N = 0` 表示工作区干净；`N > 0` 表示等待下一轮自动同步。
 - 因为自动 push 不能同时强制 PR 审批，`main` 的分支保护只保留禁止强推和删除；`.github/CODEOWNERS` 仍在手动 PR 时自动请求审阅，GitHub Actions 仍在每次 push/PR 时做自动校验。
 - `.obsidian/plugins/carrot-home/data.json` 是团队主页布局；`.obsidian/plugins/carrot-home/top-area.json` 刻意跟踪，禁用便签和番茄钟以保留科研团队导航、任务看板和甘特图。不要用旧版默认设置覆盖。
 

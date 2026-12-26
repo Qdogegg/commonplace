@@ -1,0 +1,70 @@
+/*
+ * 团队同步徽标：让 Obsidian Git 的状态栏从两个灰色小图标变成可读的小标签。
+ * - 分支：紫色「分支 main」标签，点击仍可切换分支。
+ * - 状态：青色「自动同步」标签，并显示「N 项变更」；0 表示工作区已全部提交。
+ * 仅作用于 Obsidian Git 的两个状态栏项，不改变编辑器或其他插件。
+ */
+
+.status-bar-item.plugin-obsidian-git.mod-clickable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent, #8b5cf6) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--interactive-accent, #8b5cf6) 18%, transparent);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.status-bar-item.plugin-obsidian-git.mod-clickable::before {
+  content: "分支";
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--color-cyan, #22d3ee) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-cyan, #22d3ee) 16%, transparent);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable)::after {
+  content: "自动同步";
+  margin-left: 2px;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable) .obsidian-git-statusbar-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable) .obsidian-git-statusbar-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable) .obsidian-git-statusbar-text:not(:empty) {
+  float: none;
+  margin-left: 0;
+}
+
+.status-bar-item.plugin-obsidian-git:not(.mod-clickable)[aria-label^="Last Commit"]
+  .obsidian-git-statusbar-text:not(:empty)::after {
+  content: " 项变更";
+  font-weight: 500;
+  opacity: 0.85;
+}
