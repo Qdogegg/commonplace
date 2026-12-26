@@ -5,7 +5,7 @@
 | 成员 | 个人文件夹 | GitHub | 仓库角色 |
 | --- | --- | --- | --- |
 | tofu | [`people/tofu/`](tofu/README.md) | [@tofuliuo](https://github.com/tofuliuo) | 协作者（待接受邀请） |
-| qiuli | [`people/qiuli/`](qiuli/README.md) | 待补充 | 待邀请 |
+| qiuli | [`people/qiuli/`](qiuli/README.md) | [@QiuLiaaa](https://github.com/QiuLiaaa) | 协作者（待接受邀请） |
 | Q | [`people/q/`](q/README.md) | [@Qdogegg](https://github.com/Qdogegg) | owner / maintainer |
 
 ## 这里的“独立”指写入分区，不是隐私隔离
