@@ -60,7 +60,26 @@ Copy-Item -Recurse -Force ".agents\skills\*" "$HOME\.dsh\skills\"
 
 然后重开一个会话。某些 skill 需要额外工具时（例如 Obsidian CLI 或 Defuddle CLI），再按该 skill 的说明安装。
 
-## 5. 第一次让 agent 修改文件前
+## 5. 安装团队自带的 DSH 笔记卡插件
+
+Q 还写了一个团队自用的 **Obsidian 笔记卡** DSH 插件（v0.2.0），源码已随仓库放在 [tools/dsh/obsidian-note/](../tools/dsh/obsidian-note/README.md)。它让 DSH 聊天里的 `obsidian` 路径代码块渲染成笔记卡：显示摘要、悬停预览，点击即可在 Obsidian 打开当前 vault 的笔记。
+
+安装：
+
+1. 先 `git pull`，确认 `tools/dsh/obsidian-note/` 中有 `package.json`。
+2. 打开 **DSH 桌面端 → 插件（Plugins）**，选择添加/安装本地插件（界面可能写作 **Add plugin** 或“从本地目录添加”）。
+3. 选择整个 **`tools/dsh/obsidian-note`** 文件夹并确认安装；启用 **Obsidian 笔记卡 / Obsidian note cards**。
+4. 开一个新会话验证：让 agent 修改/读取一篇 Markdown 笔记，并在回复里用：
+
+   ````markdown
+   ```obsidian
+   shared/README.md
+   ```
+   ````
+
+   会话工作目录在仓库内时，插件会自动在系统提示词里提醒 agent 使用这种卡片。路径必须相对当前工作区，且在 Obsidian vault 内、指向 `.md` 笔记。
+
+## 6. 第一次让 agent 修改文件前
 
 先建一个独立分支，避免 AI 直接改 `main`：
 
@@ -83,19 +102,21 @@ python -m pip install PyYAML
 python tools/validate_vault.py
 ```
 
-预期输出 `0 error(s)`。然后自己看 diff，提交并推送分支；在 GitHub 开 PR，等待自动 CODEOWNERS 审阅和队友批准。不要直接向 `main` 强推。
+预期输出 `0 error(s)`。然后自己看 diff，提交并推送分支；在 GitHub 开 PR，等队友审阅后再合并。日常 `main` 上的个人记录由 Obsidian Git 自动同步（每 10 分钟 pull、每 15 分钟 commit-and-sync）；AI 的较大改动仍按本手册放在独立分支，不要直接向 `main` 强推。
 
-## 6. 安装验收清单
+## 7. 安装验收清单
 
 - [ ] `git lfs pull` 后 `literature/*/paper.pdf` 能打开；
 - [ ] Obsidian 能看到 Carrot Home、任务看板、项目“毕业设计”的甘特图；
 - [ ] `obsidian version` 可用（可选；不可用不影响直接读写文件）；
 - [ ] DSH 能选择本仓库为工作区，且只读检查回答引用了 `AGENTS.md` 规则；
 - [ ] 会话中能看到或加载 `.agents/skills`；没有时已复制到 `%USERPROFILE%\.dsh\skills\`；
+- [ ] DSH 插件页已启用「Obsidian 笔记卡」，聊天里能显示并打开 `shared/README.md` 的笔记卡；
+- [ ] Obsidian Git 已启用：每 10 分钟自动拉取、每 15 分钟自动 commit-and-sync；启动时拉取；
 - [ ] `python tools/validate_vault.py` 输出 `0 error(s)`；
-- [ ] 你会先 `git switch -c ai/<topic>`，看 diff，开 PR；不会把 API key 写进仓库。
+- [ ] 会让 AI 先 `git switch -c ai/<topic>`、看 diff 再提 PR；不会把 API key 写进仓库。
 
-## 7. 常见问题
+## 8. 常见问题
 
 | 现象 | 处理 |
 | --- | --- |
@@ -103,6 +124,7 @@ python tools/validate_vault.py
 | 插件/看板/甘特图缺失 | 安装固定版本的四个插件；不要升级 TaskNotes 到 5.x |
 | `obsidian` 命令找不到 | 在 Obsidian 设置里启用 CLI 并注册，重开终端；或先跳过 CLI，让 DSH 直接读写文件 |
 | DSH 没发现 skills | 重开工作区；或执行上面第 4 步复制到用户级 skills 目录 |
+| DSH 没有显示 Obsidian 笔记卡 | 在插件页确认本地插件 `tools/dsh/obsidian-note` 已安装并启用，开新会话；路径必须是当前 vault 内相对路径的 `.md` 文件 |
 | `validate_vault.py` 报 `No module named yaml` | `python -m pip install PyYAML` |
 | Agent 想直接改其他成员目录或 `main` | 停止，改在自己的分支；只读别人目录。让它在自己的 `ai/<topic>` 分支上提 PR |
 | 模型/工具要求把 API key 填进仓库 | 不要。只在 DSH 自己的设置或环境变量的本地配置里填写；仓库已 `.gitignore` 忽略常见密钥文件，但不能代替谨慎 |

@@ -3,7 +3,8 @@
 .obsidian/workspace-mobile.json
 .obsidian/graph.json
 .obsidian/cache/
-.obsidian/plugins/carrot-home/top-area.json
+# Note: carrot-home/top-area.json is tracked on purpose so every teammate gets
+# the same team-home layout (sticky notes and focus timer disabled).
 .trash/
 
 # Third-party plugin binaries. Pinned releases and checksums: _meta/plugins.md

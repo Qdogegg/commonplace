@@ -27,6 +27,7 @@ carrotProject: true
 
 - 2026-12-24：采用仓库优先的 Markdown + YAML + LaTeX 工作流；任务由 Carrot Home + TaskNotes 管理，本项目同时注册为 Carrot Gantt 项目（`title: 毕业设计`、`carrotProject: true`）。
 - 2026-12-25：建立 `people/tofu/`、`people/qiuli/`、`people/q/` 个人笔记区；tofu 的毕设笔记迁入 `people/tofu/`。用 CODEOWNERS、main 分支保护和 GitHub Actions 自动请求审阅并校验，减少人工约定。
+- 2026-12-26：Carrot Home 改为“团队工作台”：顶部直达 tofu / qiuli / Q 的工作区和公共区，下方只保留任务看板与项目甘特图。启用 Obsidian Git 定时自动同步；为允许自动 push，`main` 放开 PR 强制审批（仍禁止强推/删除），校验继续在 push 后运行。
 
 ## 下一步
 

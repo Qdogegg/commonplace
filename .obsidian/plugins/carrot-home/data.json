@@ -1,12 +1,12 @@
 {
-  "title": "毕业设计",
+  "title": "毕业设计 · 团队工作台",
   "showTitle": true,
   "logo": "",
   "logoIcon": "",
   "tabIcon": "",
   "themeColorTarget": "none",
   "showSearch": true,
-  "searchPlaceholder": "",
+  "searchPlaceholder": "搜索文献、任务、成员和笔记…",
   "showNewNoteButton": true,
   "newNoteButtonMode": "newNote",
   "searchContents": true,
@@ -82,32 +82,104 @@
   "dashboards": [
     {
       "id": "dash-mtcqviyf-8009",
-      "name": "Home",
+      "name": "团队主页",
       "cards": [
         {
-          "kind": "clock",
-          "title": "",
+          "kind": "links",
+          "title": "成员工作区",
+          "id": "card-team-members",
           "x": 0,
           "y": 0,
-          "w": 12,
+          "w": 5,
           "h": 2,
-          "id": "card-mtcqx5it-0-2039",
           "fx": 0,
-          "fw": 0.20125,
+          "fw": 0.43,
           "fy": 0,
-          "fh": 118,
-          "clock": {
-            "mode": "digital",
-            "hourFormat": "24"
-          },
-          "commands": []
+          "fh": 200,
+          "tileSize": 132,
+          "tileAutoFlow": true,
+          "links": [
+            {
+              "id": "nav-tofu",
+              "label": "tofu 工作区",
+              "icon": "user-round",
+              "target": "people/tofu/README.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-qiuli",
+              "label": "qiuli 工作区",
+              "icon": "user-round",
+              "target": "people/qiuli/README.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-q",
+              "label": "Q 工作区",
+              "icon": "user-round",
+              "target": "people/q/README.md",
+              "type": "note"
+            }
+          ]
+        },
+        {
+          "kind": "links",
+          "title": "公共区",
+          "id": "card-team-shared",
+          "x": 5,
+          "y": 0,
+          "w": 7,
+          "h": 2,
+          "fx": 0.44,
+          "fw": 0.56,
+          "fy": 0,
+          "fh": 200,
+          "tileSize": 100,
+          "tileAutoFlow": true,
+          "links": [
+            {
+              "id": "nav-shared",
+              "label": "公共区入口",
+              "icon": "folder-open",
+              "target": "shared/README.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-project",
+              "label": "项目总览",
+              "icon": "flask-conical",
+              "target": "projects/thesis/README.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-literature",
+              "label": "文献库",
+              "icon": "library-big",
+              "target": "literature/README.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-guide",
+              "label": "团队手册",
+              "icon": "book-open",
+              "target": "docs/team-guide.md",
+              "type": "note"
+            },
+            {
+              "id": "nav-agent",
+              "label": "Agent 手册",
+              "icon": "bot",
+              "target": "docs/agent-setup.md",
+              "type": "note"
+            }
+          ]
         },
         {
           "kind": "tasks",
           "title": "任务看板",
-          "x": 6,
+          "x": 0,
           "y": 2,
-          "w": 6,
+          "w": 12,
           "h": 5,
           "tasks": {
             "source": "tasknotes",
@@ -128,51 +200,10 @@
             }
           },
           "id": "card-mtcqx5it-2-1584",
-          "fx": 0.21140939597315436,
-          "fw": 0.7885906040268457,
-          "fy": 0,
-          "fh": 625
-        },
-        {
-          "kind": "schedule",
-          "title": "日历",
-          "x": 0,
-          "y": 7,
-          "w": 8,
-          "h": 6,
-          "id": "card-mtcqx5it-3-9810",
           "fx": 0,
-          "fw": 0.20125,
-          "fy": 117,
-          "fh": 358,
-          "schedule": {
-            "taskNotes": {
-              "enabled": true,
-              "scheduled": true,
-              "due": true,
-              "recurring": true,
-              "timeblocks": true,
-              "completed": true,
-              "archived": false,
-              "allowComplete": true,
-              "subscriptions": true,
-              "colorBy": "status"
-            }
-          }
-        },
-        {
-          "kind": "recent",
-          "title": "最近笔记",
-          "count": 10,
-          "x": 8,
-          "y": 7,
-          "w": 4,
-          "h": 4,
-          "id": "card-mtcqx5it-4-7418",
-          "fx": 0,
-          "fw": 0.20067796610169492,
-          "fy": 641,
-          "fh": 454
+          "fw": 1,
+          "fy": 205,
+          "fh": 480
         },
         {
           "kind": "leaf",
@@ -182,27 +213,14 @@
             "hideHeader": true
           },
           "x": 0,
-          "y": 13,
+          "y": 7,
           "w": 12,
-          "h": 6,
+          "h": 5,
           "id": "card-hearth-gantt-1787917216",
-          "fx": 0.21143847487001732,
-          "fw": 0.7885615251299827,
-          "fy": 641,
-          "fh": 571
-        },
-        {
-          "kind": "bookmarks",
-          "title": "书签",
-          "x": 0,
-          "y": 19,
-          "w": 4,
-          "h": 3,
-          "id": "card-mtcqx5it-6-9500",
           "fx": 0,
-          "fw": 0.20125,
-          "fy": 491,
-          "fh": 134
+          "fw": 1,
+          "fy": 700,
+          "fh": 520
         }
       ],
       "fitToPage": false
@@ -239,25 +257,11 @@
   "wereadApiKey": "",
   "homeToolbarActions": [
     {
-      "id": "daily-note",
-      "label": "打开/创建今天的日记",
-      "icon": "calendar-days",
-      "commandId": "daily-notes",
+      "id": "tasknotes-create",
+      "label": "新建任务",
+      "icon": "plus",
+      "commandId": "tasknotes:create-new-task",
       "enabled": true
-    },
-    {
-      "id": "tasknotes-pomodoro",
-      "label": "打开 TaskNotes 番茄钟",
-      "icon": "timer",
-      "commandId": "tasknotes:open-pomodoro-view",
-      "enabled": true
-    },
-    {
-      "id": "command-mtjkyvmx",
-      "label": "TaskNotes: 打开日历视图",
-      "icon": "circle-check-big",
-      "commandId": "tasknotes:open-advanced-calendar-view",
-      "enabled": false
     }
   ],
   "headerReadability": "none",

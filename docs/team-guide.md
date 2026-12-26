@@ -22,7 +22,7 @@
    - **不要把 TaskNotes 升到 5.x**；仓库固定 4.13.1。
    - 插件启用列表和初始配置已经随仓库提供；`carrot-home`、`tasknotes`、`carrot-gantt`、`obsidian-git` 都要启用。
 
-6. 想在本机运行仓库检查，可执行 `pip install PyYAML`，再运行 `python tools/validate_vault.py`。即使不装 Python，推送 PR 时 GitHub Actions 也会自动运行它。
+6. 想在本机运行仓库检查，可执行 `pip install PyYAML`，再运行 `python tools/validate_vault.py`。即使不装 Python，push 或 PR 时 GitHub Actions 也会自动运行它。
 
 使用本地 AI agent 的同学继续看 [协作者本地 Agent 安装手册](agent-setup.md)。
 
@@ -41,31 +41,27 @@
 
 ## 日常流程
 
-1. 开始前先同步：`git pull --ff-only`（或在 Obsidian Git 里 Pull）。
-2. 做小改动可以新建一个短分支：
-
-   ```powershell
-   git switch -c tofu/短主题
-   ```
-
-   分支名用 `tofu/…`、`qiuli/…`、`q/…` 或 `ai/…` 都可以，系统不靠分支名做权限。
-3. 修改文件。个人笔记只写自己的目录；共享文档一篇一次只让一个主笔大改，避免冲突。
-4. 提交并推送：
+1. 日常保持 Obsidian 打开在仓库的 `main` 分支。**Obsidian Git 已配置自动同步**：启动时拉取，每 10 分钟自动 pull，每 15 分钟自动 commit-and-sync 并把当前分支推送到 GitHub；不需要每次手写 git 命令。
+2. 开始工作时，如果你习惯手动，也可以先执行 `git pull --ff-only`；Obsidian Git 的 Pull 也可以。修改前留意右下角/状态栏当前分支是 `main`。
+3. 修改文件。个人笔记只写自己的 `people/<成员>/`；共享文档同一时间尽量只让一个主笔大改，避免冲突。
+4. 需要立刻备份时，手动提交并推送：
 
    ```powershell
    git add .
    git commit -m "lit: 补充某篇论文的证据页码"
-   git push -u origin HEAD
+   git push
    ```
 
-5. 在 GitHub 打开 Pull Request。系统会自动：
-   - 根据修改目录请求 CODEOWNERS 审阅；
-   - 运行 `Validate vault` 工作流，检查 frontmatter、相对链接、论文 citekey 与 `references.bib`；
-   - 要求至少一位队友批准且不允许强推 `main`。
+5. 重要的共享修改（例如多人要审阅的实验结论、论文段落、协作规则）仍建议手动开一个短分支并到 GitHub 开 PR：
 
-   审阅通过后再合并。Q 是管理员，必要时可处理仓库设置或恢复分支，但日常共享改动同样走 PR。
+   ```powershell
+   git switch -c tofu/短主题
+   # 修改、提交、推送后，在 GitHub 开 PR
+   ```
 
-6. 不熟悉 Git 分支时，最小做法是：**先 pull，再请 Q 一起看 diff，或把自己分支的链接交给队友审阅**。不要直接把未检查的改动推到 `main`。
+   分支名用 `tofu/…`、`qiuli/…`、`q/…` 或 `ai/…` 都可以。审查完成后切回 `main` 再继续自动同步；否则你的自动备份会推到那个分支。
+
+**自动同步的取舍：**自动 push 无法同时强制“每个提交先过 PR 审批”。因此 `main` 现在允许协作者直接推送，只禁止强推和删除；`Validate vault` 仍会在每次 push 后自动运行，失败时看 Actions 的红色叉并尽快修。共享文档仍请遵守一人主笔和相互审阅；不确定时先开 PR 或请 Q 看 diff。
 
 ## 任务和排期
 
@@ -75,7 +71,7 @@
 
 ## 工具自动做什么，人还要决定什么
 
-自动完成：GitHub 自动请求审阅者、分支保护、YAML/链接/参考文献校验、Git 版本历史、Obsidian 看板和甘特图显示。
+自动完成：Obsidian Git 自动 pull 与 commit-and-sync；GitHub Actions 在 push/PR 时校验 YAML、链接和参考文献；PR 时 CODEOWNERS 自动请求审阅者；Obsidian 看板、甘特图与团队主页导航。
 
 仍由人决定：研究问题、谁负责、优先级和截止日期、证据是否充分、结论是否成立。这些是研究判断，不应交给脚本猜。
 
@@ -83,6 +79,7 @@
 
 - **PDF 只有几百字节**：没拉 LFS。执行 `git lfs install` 后 `git lfs pull`。
 - **没有看板/甘特图**：四个固定版本插件还没装好；见上面第 5 步。
-- **PR 出现红色叉**：看 Actions 的 `Validate vault` 输出，修复后重新提交。
+- **pull/push 报错**：先看 Obsidian 右下角 Git 状态或通知。需要网络代理时确认代理正在运行；本地冲突先不要强推，找 Q。
+- **`Validate vault` 出现红色叉**：看 Actions 输出，修好后提交并推送；它不再阻止自动推送，需要自己留意结果。
 - **编辑冲突**：先 `git pull --rebase`；共享文档同时在改时，保留对方改动并约定一个主笔，不要强推。
 - **权限、成员、仓库设置**：找 Q（[@Qdogegg](https://github.com/Qdogegg)）。

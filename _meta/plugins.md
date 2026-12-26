@@ -44,3 +44,13 @@
 - `main.js`: `5254eb00e0340bc51040ec35d90bdbb56b0a838d32d107bd259ca9d6a89cefd7`
 - `manifest.json`: `7b2ad18cbd77e197b983e643a1d85052ed831e672259805a65d646f35748e2e3`
 - `styles.css`: `fba5d58915b034f9a16662c75ebea8ee1df1ba1d4441af0b022981d59827bb36`
+
+## 自动同步与团队首页配置
+
+- `.obsidian/plugins/obsidian-git/data.json` 已启用自动同步：启动时 pull、每 10 分钟 pull、每 15 分钟 commit-and-sync 当前分支（`autoSaveInterval: 15`, `autoPullInterval: 10`, `autoPullOnBoot: true`）。它随仓库分享给所有成员。
+- 因为自动 push 不能同时强制 PR 审批，`main` 的分支保护只保留禁止强推和删除；`.github/CODEOWNERS` 仍在手动 PR 时自动请求审阅，GitHub Actions 仍在每次 push/PR 时做自动校验。
+- `.obsidian/plugins/carrot-home/data.json` 是团队主页布局；`.obsidian/plugins/carrot-home/top-area.json` 刻意跟踪，禁用便签和番茄钟以保留科研团队导航、任务看板和甘特图。不要用旧版默认设置覆盖。
+
+## 团队自写的 DSH 插件
+
+`tools/dsh/obsidian-note/`（Obsidian 笔记卡，v0.2.0，作者 Q）是 DSH 的 host + client 组合插件，随仓库分享。它不属于 Obsidian 社区插件，也不要从同名 npm 包安装；安装与用法见该目录的 [README.md](../tools/dsh/obsidian-note/README.md)。

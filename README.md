@@ -27,7 +27,7 @@
 | Zotero | 读论文、做高亮；不是知识的事实源，导出 `references.bib` 和笔记到仓库 |
 | LaTeX | 正式论文稿；由仓库 `tools/tex/` 内置的 Tectonic 0.17.0 编译，源文件与编译器一起版本化 |
 | AI agent | 读写纯文本、生成草稿和代码；由人审阅 `git diff` 后接受 |
-| GitHub 自动化 | CODEOWNERS 自动请求审阅者、`main` 分支保护、Actions 自动校验笔记与链接 |
+| GitHub 自动化 | PR 时 CODEOWNERS 自动请求审阅者、Actions 自动校验笔记与链接；`main` 禁止强推和删除 |
 
 ## 目录
 
@@ -37,6 +37,7 @@
 ├─ README.md                 # 本文件
 ├─ references.bib            # 参考文献库（导入条目为临时元数据，之后由 Zotero 接管）
 ├─ people/                    # 每位成员独立的个人笔记区（tofu/、qiuli/、q/）
+├─ shared/README.md           # 公共区入口：项目、文献、任务、文档导航
 ├─ literature/               # 17 篇已导入论文：每篇一个目录（paper.pdf + 同名论文卡片）
 ├─ ideas/                    # 原子化观点、假设
 ├─ projects/thesis/          # 毕业设计项目
@@ -49,6 +50,7 @@
 │  └─ data/README.md         # 外部数据清单，不放原始数据
 ├─ tasks/                    # TaskNotes 任务文件（Carrot Home 看板的数据源）
 ├─ tools/tex/                # 仓库内便携 LaTeX 编译器与编译脚本
+├─ tools/dsh/obsidian-note/  # 团队自用 DSH Obsidian 笔记卡插件（Q 编写）
 ├─ tools/validate_vault.py   # 自动校验 frontmatter、链接、citekey 与 references.bib
 ├─ docs/                     # 团队简要说明书、协作者本地 Agent 安装手册
 ├─ .github/                  # CODEOWNERS 自动审阅 + GitHub Actions 自动验证
@@ -64,7 +66,7 @@
 1. 个人草稿写在自己的 `people/<成员>/`；团队共享的论文卡片、想法、实验或公式用 Obsidian 的“模板：插入模板”新建（模板位于 `_meta/templates/`）。
 2. 在 Carrot Home 的任务看板分配并推进任务；在项目甘特图中给任务排期、关联到项目。每完成一项，把结论写回对应笔记或实验记录。
 3. 每篇外部论文：Zotero 阅读 → 在 `literature/<citekey>/` 保存 PDF 与同名 Markdown 卡片 → 把 citekey 写入 `references.bib`。
-4. 在短分支上修改后开 PR；GitHub 自动请求 CODEOWNERS 审阅并运行 `Validate vault` 检查，至少一位队友批准后再合并。AI 的改动同样走分支，合入前不要标 `verified`。
+4. 日常在 `main` 上工作：Obsidian Git 每 10 分钟自动拉取、每 15 分钟自动提交并推送当前分支。重要的共享内容仍可手动用短分支开 PR（CODEOWNERS 会自动请求审阅）；AI 的改动走独立分支，合入前不要标 `verified`。
 5. 每次提交小步、信息具体；每次论文投稿或重要汇报打标签，如 `submission-2026-12-24`。
 6. 编译论文：在仓库根目录运行 `.\tools\tex\build-thesis.cmd`（加 `-Open` 可打开生成的 PDF）。
 
@@ -85,13 +87,20 @@
 - 任务：用 Carrot Home 的“任务看板”新建、拖拽、排期、完成；每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
 - 项目：`projects/thesis/README.md` 已设置 `title: 毕业设计`、`carrotProject: true`，并注册到 Carrot Gantt（配置保存在 `.obsidian/plugins/carrot-gantt/data.json`）。
 - 排期：在 Carrot Gantt 的项目行点击“+ 任务”可直接新建并自动关联项目；也可在 TaskNotes 中把任务的 `projects` 指向该项目笔记。
-- 分工：在 Carrot Home 的“＋”新建窗口中，把「账号归属」选为「指定账号」，再从「账号」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「账号」筛选。一个任务只设一个主负责人。审阅、权限和格式检查由 CODEOWNERS、分支保护和 GitHub Actions 自动完成。
+- 分工：在 Carrot Home 的“＋”新建窗口中，把「账号归属」选为「指定账号」，再从「账号」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「账号」筛选。一个任务只设一个主负责人。审阅路由、自动校验和 Git 版本记录分别由 CODEOWNERS、GitHub Actions 和 Obsidian Git 处理。
 - 新增项目：在 Carrot Gantt 顶部“+ 项目 → 新建项目”或“添加已有项目”完成。
+
+## 团队主页
+
+- Carrot Home 首页标题为「毕业设计 · 团队工作台」，顶部直接进入 **成员工作区（tofu / qiuli / Q）** 和 **公共区**（公共区入口、项目总览、文献库、团队手册、Agent 手册）。
+- 主页只保留真正常用的三块：成员与公共区导航、任务看板、项目甘特图；时钟、通用日历、书签、最近笔记以及顶部便签/番茄钟已从首页移除（仍可分别从 Obsidian/TaskNotes 调用）。
+- 主页配置随仓库同步：`.obsidian/plugins/carrot-home/data.json` 保存卡片和布局，`.obsidian/plugins/carrot-home/top-area.json` 保存精简后的顶部状态。不要用旧版默认设置覆盖它们。
 
 ## 团队协作自动化
 
 - **个人区**：`people/tofu/`、`people/qiuli/`、`people/q/` 各自独立，减少多人改同一文件的冲突；它们是写入分区，不是隐私隔离，仓库仍是 public。
-- **自动审阅**：`.github/CODEOWNERS` 根据修改目录自动请求审阅者；`main` 配置了 PR 和至少一位队友批准的要求，并禁止强推。
+- **自动同步**：Obsidian Git 每 10 分钟 pull，每 15 分钟 commit-and-sync 当前分支；Obsidian 启动时也会 pull。配置在 `.obsidian/plugins/obsidian-git/data.json`。
+- **审阅路由**：`.github/CODEOWNERS` 在开 PR 时根据修改目录自动请求审阅者。为了让三个人的自动 push 不被审批卡住，`main` 已允许直接推送，只保留禁止强推/删除的保护；重要的共享修改仍建议短分支 + PR。
 - **自动校验**：每次 push / PR 运行 `.github/workflows/validate-vault.yml`，调用 `tools/validate_vault.py` 检查 frontmatter、`state` / `status` 隔离、相对链接、论文 citekey 与 `references.bib`。
 - **本地运行**：`pip install PyYAML` 后执行 `python tools/validate_vault.py`。团队工具和流程说明见 [docs/team-guide.md](docs/team-guide.md)。
 - **仍需人工判断**：技能与仓库自动化只负责机械规则，不能替你决定“谁做什么、做到什么程度、结论是否成立”；这些仍由三个人在 TaskNotes、会议和研究记录中决定。
