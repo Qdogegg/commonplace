@@ -11,4 +11,6 @@
 任务不是项目事实源：项目当前结论与决策在 [`projects/thesis/README.md`](../projects/thesis/README.md)；已完成的任务可以归档，但不要删除有价值的上下文。
 
 - 甘特图读取同一批 TaskNotes 任务。当前已注册的项目是 [`projects/thesis/README.md`](../projects/thesis/README.md)（`carrotProject: true`、`title: 毕业设计`）。在甘特图项目行点“+ 任务”会自动把 `projects` 指向它；也可在 TaskNotes 中编辑任务的 `projects` 字段。
-- 团队分工：可以在任务标题前写负责人（例如 `[张三] 搭建实验台`）或在正文首行写 `负责人：姓名`；目前不额外发明任务字段，保持 TaskNotes 原生 schema。
+- **负责人**：用 Carrot Home 的“＋”新建任务时，在弹窗中把「账号归属」选为「指定账号」，然后在「账号」里勾选 **tofu / qiuli / Q** 中的一位，最后点「创建任务」。底层会写入 `content_accounts: [tofu]`（Q 的 ID 是 `q`）；这也是看板卡片底部显示的成员标签和「账号」筛选的依据。一个任务只选一位主负责人。
+- 也可以从 TaskNotes 的**完整新建/编辑窗口**，在「负责人」字段直接输入 `tofu`、`qiuli` 或 `q`。它和 Carrot Home 的「账号」是同一个 `content_accounts` 字段，不需要两个都填。
+- 不要再在标题前加 `[tofu]` 或正文首行写负责人；这两个字段已由插件自动读写。看板任务卡会显示「负责人：…」与成员标签。

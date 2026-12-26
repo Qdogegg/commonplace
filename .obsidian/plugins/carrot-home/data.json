@@ -218,8 +218,19 @@
   "taskNotesDueField": "due",
   "taskNotesPriorityField": "priority",
   "taskNotesDoneValue": "done",
-  "taskFieldsEnabled": false,
-  "taskFields": [],
+  "taskFieldsEnabled": true,
+  "taskFields": [
+    {
+      "id": "f-owner",
+      "name": "负责人",
+      "showName": true,
+      "keys": [
+        {
+          "source": "fm:content_accounts"
+        }
+      ]
+    }
+  ],
   "customFileIcons": true,
   "iconizeIconProperty": "icon",
   "maxWidth": 1600,
@@ -248,5 +259,19 @@
       "enabled": false
     }
   ],
-  "headerReadability": "none"
+  "headerReadability": "none",
+  "contentAccounts": [
+    {
+      "id": "tofu",
+      "name": "tofu"
+    },
+    {
+      "id": "qiuli",
+      "name": "qiuli"
+    },
+    {
+      "id": "q",
+      "name": "Q"
+    }
+  ]
 }

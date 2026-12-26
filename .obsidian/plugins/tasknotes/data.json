@@ -298,7 +298,14 @@
   "apiAuthToken": "",
   "enableMCP": false,
   "webhooks": [],
-  "userFields": [],
+  "userFields": [
+    {
+      "id": "owner",
+      "displayName": "负责人",
+      "key": "content_accounts",
+      "type": "list"
+    }
+  ],
   "modalFieldsConfig": {
     "version": 1,
     "fields": [
@@ -392,6 +399,16 @@
         "visibleInEdit": true,
         "order": 1,
         "enabled": true
+      },
+      {
+        "id": "owner",
+        "fieldType": "user",
+        "group": "custom",
+        "displayName": "负责人",
+        "visibleInCreation": true,
+        "visibleInEdit": true,
+        "order": 0,
+        "enabled": true
       }
     ],
     "groups": [
@@ -442,7 +459,8 @@
     "contexts",
     "tags",
     "blocked",
-    "blocking"
+    "blocking",
+    "user:owner"
   ],
   "inlineVisibleProperties": [
     "status",

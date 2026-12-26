@@ -42,6 +42,7 @@ RESERVED_TASK_FIELDS = {
 }
 
 TASK_STATES = {"open", "in-progress", "done", "none"}
+ASSIGNEES = {"tofu", "qiuli", "q"}
 SKIP_TOP_LEVEL = {".git", ".obsidian", ".agents", "_meta"}
 
 errors: list[str] = []
@@ -169,6 +170,14 @@ def check_task(path: Path, text: str) -> None:
         tags = tags.split()
     if "task" not in tags:
         fail(path, "task tags must include 'task'")
+    if "content_accounts" in fm:
+        assignees = fm["content_accounts"]
+        if not isinstance(assignees, list):
+            fail(path, "content_accounts must be a list")
+        else:
+            invalid = [str(value) for value in assignees if value not in ASSIGNEES]
+            if invalid:
+                fail(path, f"unknown assignee ID(s): {', '.join(invalid)} (allowed: tofu, qiuli, q)")
 
 
 def check_bibliography(paper_keys: list[str]) -> None:
