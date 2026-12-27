@@ -231,9 +231,9 @@
         },
         {
           "kind": "leaf",
-          "title": "项目甘特图",
+          "title": "团队周计划",
           "leafView": {
-            "viewType": "hearth-gantt-view",
+            "viewType": "team-week-view",
             "hideHeader": true
           },
           "x": 0,
@@ -244,7 +244,7 @@
           "fx": 0,
           "fw": 1,
           "fy": 627,
-          "fh": 520
+          "fh": 440
         }
       ],
       "fitToPage": false

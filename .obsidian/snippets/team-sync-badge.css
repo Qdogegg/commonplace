@@ -306,3 +306,369 @@ body.team-hub-ui-ready .chw-account-filter {
 .team-quick-error:empty {
   display: none;
 }
+
+/* 团队周计划：单项目、按周查看每个人的任务（替代原先的项目甘特图卡片）。 */
+.team-week-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 18px 16px;
+  overflow: auto;
+}
+
+.team-week-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.team-week-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.team-week-kicker {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.team-week-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.team-week-subtitle {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.team-week-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.team-week-view button.team-week-nav {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  color: var(--text-normal);
+  font-size: 20px;
+  line-height: 24px;
+  box-shadow: none;
+}
+
+.team-week-view button.team-week-nav:hover,
+.team-week-view button.team-week-today:hover,
+.team-week-view button.team-week-add:hover {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+
+.team-week-range {
+  min-width: 142px;
+  padding: 0 4px;
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-week-view button.team-week-today,
+.team-week-view button.team-week-add {
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.team-week-view button.team-week-add {
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+
+.team-week-view button.team-week-today:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.team-week-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.team-week-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: var(--background-primary-alt);
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.team-week-stat b {
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-week-stat.is-warning {
+  border-color: color-mix(in srgb, #f59e0b 50%, transparent);
+  color: #f59e0b;
+}
+
+.team-week-grid-wrap {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-modifier-border);
+}
+
+.team-week-grid {
+  display: grid;
+  grid-template-columns: 88px repeat(7, minmax(116px, 1fr));
+  min-width: 980px;
+  gap: 1px;
+}
+
+.team-week-corner,
+.team-week-dayhead,
+.team-week-member,
+.team-week-cell {
+  min-width: 0;
+  background: var(--background-primary);
+}
+
+.team-week-corner,
+.team-week-dayhead {
+  min-height: 42px;
+  padding: 7px 10px;
+  background: var(--background-secondary);
+}
+
+.team-week-corner {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.team-week-dayhead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.team-week-dayhead.is-weekend {
+  background: color-mix(in srgb, var(--background-secondary) 80%, var(--background-primary));
+}
+
+.team-week-dayhead.is-today {
+  background: color-mix(in srgb, var(--interactive-accent) 23%, var(--background-secondary));
+  color: var(--text-normal);
+}
+
+.team-week-weekday {
+  font-weight: 600;
+}
+
+.team-week-date {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-week-dayhead.is-today .team-week-date {
+  color: var(--text-normal);
+}
+
+.team-week-today-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.team-week-member {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-left: 3px solid var(--team-owner-color);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.team-week-owner-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--team-owner-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--team-owner-color) 22%, transparent);
+}
+
+.team-week-owner-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-week-owner-count {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-week-cell {
+  min-height: 66px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-week-cell.is-weekend {
+  background: color-mix(in srgb, var(--background-primary) 93%, var(--background-secondary));
+}
+
+.team-week-cell.is-today {
+  background: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
+}
+
+.team-week-view button.team-week-task {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--team-owner-color) 38%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--team-owner-color) 13%, var(--background-primary));
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.team-week-view button.team-week-task:hover {
+  border-color: var(--team-owner-color);
+  background: color-mix(in srgb, var(--team-owner-color) 20%, var(--background-primary));
+}
+
+.team-week-view button.team-week-task.is-progress {
+  box-shadow: inset 3px 0 0 var(--team-owner-color);
+}
+
+.team-week-view button.team-week-task.is-high {
+  border-color: color-mix(in srgb, #f59e0b 60%, transparent);
+}
+
+.team-week-view button.team-week-task.is-done {
+  opacity: 0.55;
+}
+
+.team-week-task.is-done .team-week-task-title {
+  text-decoration: line-through;
+}
+
+.team-week-task-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.team-week-task-meta {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.team-week-empty {
+  padding: 9px 12px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.team-week-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.team-week-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.team-week-extra-label {
+  margin-right: 3px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.team-week-extra.is-warning .team-week-extra-label {
+  color: #f59e0b;
+}
+
+.team-week-view button.team-week-extra-task {
+  height: auto;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 11.5px;
+  box-shadow: none;
+}

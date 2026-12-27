@@ -6,14 +6,14 @@
 | --- | --- | --- | --- |
 | Carrot Home | 2.2.4 | Obsidian 首页；提供任务看板入口 | https://github.com/carrot-tree/carrot-home/releases/tag/2.2.4 |
 | TaskNotes | **4.13.1（固定）** | 任务 Markdown + YAML 数据源；看板、日历、番茄钟 | https://github.com/callumalpass/tasknotes/releases/tag/4.13.1 |
-| Carrot Gantt | 1.2.6 | 读取 TaskNotes 任务与项目笔记，显示项目甘特图/排期 | https://github.com/carrot-tree/carrot-gantt/releases/tag/1.2.6 |
+| Carrot Gantt | 1.2.6 | 历史项目甘特图插件；2026-12-27 起不再在团队主页展示 | https://github.com/carrot-tree/carrot-gantt/releases/tag/1.2.6 |
 | Git | 2.45.0 | 在 Obsidian 内提交与同步 Git（配置好远端后使用） | https://github.com/Vinzent03/obsidian-git/releases/tag/2.45.0 |
-| 团队界面助手 | 0.2.0（自写，随仓库） | 极简快速新建任务；统一 Carrot Home 的「负责人」文案；渲染更完整的自动同步状态 | `.obsidian/plugins/team-hub-helper/` |
+| 团队界面助手 | 0.3.0（自写，随仓库） | 极简快速新建任务；单项目团队周计划；统一负责人文案；动态同步状态 | `.obsidian/plugins/team-hub-helper/` |
 
 **兼容性注意：**
 
 - Carrot Home 2.2.4 的说明明确写明其任务看板/番茄钟与 **TaskNotes 4.13.1** 验证，其他 TaskNotes 版本“需另行验证”。截至 2026-12-24，TaskNotes 最新稳定版为 5.2.0，其设置和内部接口有较大变化；在验证前不要把 TaskNotes 升级到 5.x。若误升级，用上表的 4.13.1 附件覆盖 `.obsidian/plugins/tasknotes/` 的 `main.js`、`manifest.json`、`styles.css` 并重载。
-- Carrot Home 的“项目甘特图”卡片需要独立插件 **Carrot Gantt**。本库按官方 Release 手动安装 1.2.6（三个附件与 Release 哈希一致），无需 BRAT；`.obsidian/plugins/carrot-gantt/data.json` 已注册项目 `projects/thesis/README.md`（`title: 毕业设计`）。
+- Carrot Gantt 1.2.6 仍安装并保留项目注册（`.obsidian/plugins/carrot-gantt/data.json` 指向 `projects/thesis/README.md`），但 **2026-12-27 起团队主页不再展示项目甘特图**，改用团队自写的 `team-week-view`：只针对一个项目，按周一到周日 × tofu / qiuli / Q 展示本周计划。以后若要做跨月里程碑可再启用甘特图，不需要把它放回日常主页。
 - **运行验证（2026-12-24）：** 在 Obsidian 1.15.1 + Carrot Home 2.2.4 + TaskNotes 4.13.1 + Carrot Gantt 1.2.6 下，通过 Carrot Home 的“＋”成功新建临时任务（看板从 0 项变为 1 项，列“待办”）；随后删除该测试任务，看板回到 0 项。TaskNotes 自动补全了 `data.json` 的默认设置；生成的 `dateCreated` 为当前时间、`scheduled` 为当天、`tags` 为 `task`。
 - **甘特图验证（2026-12-24）：** 首页“项目甘特图”卡片由 Carrot Gantt 正常渲染；打开完整甘特图 → “+ 项目 → 添加已有项目”选择 `projects/thesis/README.md` 后成为名为“毕业设计”的项目（1/1 项、0/0 任务）。在项目行点“+ 任务”创建临时任务 `smoke-test-gantt`，自动生成 `projects` 链接，甘特图显示 12-24 的任务条并更新为 0/1；删除测试任务后回到 0/0、看板 0 项。项目的 `title` 改为“毕业设计”后，实时界面和项目名均正确显示；`data.json` 中项目记录也已同步为正确标题。
 - Carrot Home 首次全新安装会生成 `Carrot Home 示例/` 的虚构示例；本库通过预置 `data.json` 跳过了示例注入。TaskNotes 的入门笔记和默认 `.base` 视图也已关闭自动生成。
@@ -52,9 +52,10 @@
 - 状态栏可读性：`.obsidian/snippets/team-sync-badge.css` 把原生的分支标签做成紫色胶囊；团队自写插件 `team-hub-helper` 在状态栏渲染动态同步标签。干净时显示「自动同步 · 已同步 HH:mm · 0 项变更」，有改动时显示「N 项变更 · 待同步」，同步中显示拉取/提交/推送，离线/网络失败变红显示「同步失败（离线）」，暂停显示灰色「已暂停」；悬停看上次同步时间和 10/15 分钟自动同步策略。`.obsidian/appearance.json` 已启用 snippet，`community-plugins.json` 已启用 helper。原生同步项在插件加载后被替换，原生分支标签仍可点击切换分支。
 - 任务创建默认值保存在 `.obsidian/plugins/tasknotes/data.json` 的 `taskCreationDefaults`：计划开始为今天、正文模板为 `_meta/templates/task.md`、默认项目为 `[[projects/thesis/README]]`。快速弹窗和 TaskNotes 完整新建窗口都会沿用这些默认值；模板含「完成标准 / 产出与证据 / 阻塞与下一步」三段。
 - 快速建任务（0.2.0）：`team-hub-helper` 注册 `team-hub-helper:quick-create-task` 命令，并把主页顶部按钮改为「快速建任务」；任务看板原有的「＋」和空状态「在当前范围新建」被捕获后也改用同一个极简弹窗。弹窗只要求标题和负责人，默认今天、项目「毕业设计」、状态待办、优先级普通、标签 `task`，自动套用正文模板；「更多选项」可改截止日期和优先级。负责人用一次点击的 tofu / qiuli / Q 按钮，并只在当前设备记住上次选择（`localStorage`，不写入仓库）。
+- 团队周计划（0.3.0）：`team-hub-helper` 注册 `team-week-view`，嵌在 Carrot Home 的第四张卡片里。只读 `tasks/*.md` 的 TaskNotes 元数据，按「周一–周日 × tofu / qiuli / Q」显示；今天高亮，左侧计数，逾期/未排期单独提示；箭头翻周、「回到本周」、点任务打开、右上「＋ 新任务」调用极简弹窗。任务增删改自动刷新。没有项目选择器、没有多项目甘特图；`carrot-gantt` 仍安装但不再挂在主页。
 - 术语统一：`team-hub-helper` 只在 Carrot Home 视图及其弹窗内把可见的「账号」替换成「负责人」（含「账号归属」「指定账号」「账号：全部」等）；底层字段仍是 `content_accounts`，不改数据。TaskNotes 原本就叫「负责人」。
 - 因为自动 push 不能同时强制 PR 审批，`main` 的分支保护只保留禁止强推和删除；`.github/CODEOWNERS` 仍在手动 PR 时自动请求审阅，GitHub Actions 仍在每次 push/PR 时做自动校验。
-- `.obsidian/plugins/carrot-home/data.json` 是团队主页布局；`.obsidian/plugins/carrot-home/top-area.json` 刻意跟踪，禁用便签和番茄钟以保留科研团队导航、任务看板和甘特图。不要用旧版默认设置覆盖。
+- `.obsidian/plugins/carrot-home/data.json` 是团队主页布局；当前四块为成员工作区、公共区、任务看板和 `team-week-view`（标题「团队周计划」）。`.obsidian/plugins/carrot-home/top-area.json` 刻意跟踪。不要用旧版默认设置覆盖。
 
 ## 团队自写的 DSH 插件
 

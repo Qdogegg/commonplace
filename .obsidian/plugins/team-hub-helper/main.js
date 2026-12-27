@@ -1,6 +1,6 @@
 "use strict";
 
-const { Modal, Notice, Plugin } = require("obsidian");
+const { ItemView, Modal, Notice, Plugin } = require("obsidian");
 const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -24,6 +24,10 @@ const OPERATION_LABELS = {
 };
 const OWNER_STORAGE_KEY = "team-hub-helper:last-owner";
 const PRIORITY_LABELS = { none: "无", low: "低", normal: "普通", high: "高" };
+const TEAM_WEEK_VIEW = "team-week-view";
+const WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const STATUS_LABELS = { open: "待办", "in-progress": "进行中", done: "已完成", none: "未分类" };
+const OWNER_COLORS = ["#f59e0b", "#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#facc15"];
 
 function replaceAccountTerms(value) {
   if (!value || !value.includes("账号")) return value;
@@ -69,6 +73,40 @@ function formatClock(timestamp) {
 
 function localDateString(date = new Date()) {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+}
+
+function startOfWeek(date = new Date()) {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+  return day;
+}
+
+function addDays(date, days) {
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+function dateKey(value) {
+  if (!value) return "";
+  if (value instanceof Date) return localDateString(value);
+  const match = String(value).match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : "";
+}
+
+function monthDay(date) {
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+function weekRangeLabel(start, end) {
+  if (start.getFullYear() !== end.getFullYear()) {
+    return `${start.getFullYear()}年${start.getMonth() + 1}月${start.getDate()}日 — ${end.getFullYear()}年${end.getMonth() + 1}月${end.getDate()}日`;
+  }
+  return `${start.getMonth() + 1}月${start.getDate()}日 — ${end.getMonth() + 1}月${end.getDate()}日`;
+}
+
+function primaryOwner(task) {
+  return task.owners[0] || "__unassigned";
 }
 
 function makeEl(tag, className, text) {
@@ -309,6 +347,295 @@ class QuickTaskModal extends Modal {
   }
 }
 
+class TeamWeekView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.weekStart = startOfWeek(new Date());
+    this._renderTimer = null;
+  }
+
+  getViewType() {
+    return TEAM_WEEK_VIEW;
+  }
+
+  getDisplayText() {
+    return "团队周计划";
+  }
+
+  getIcon() {
+    return "calendar-days";
+  }
+
+  async onOpen() {
+    this.contentEl.addClass("team-week-view");
+
+    const onTaskFile = (file) => {
+      if (file?.path?.startsWith("tasks/") || file?.path === "tasks") this._scheduleRender();
+    };
+    for (const eventName of ["modify", "create", "delete", "rename"]) {
+      this.registerEvent(this.app.vault.on(eventName, onTaskFile));
+    }
+    this.registerEvent(this.app.metadataCache.on("changed", onTaskFile));
+    for (const eventName of ["tasknotes:refresh-views", "tasknotes:refresh"]) {
+      this.registerEvent(this.app.workspace.on(eventName, () => this._scheduleRender()));
+    }
+    await this.render();
+  }
+
+  async onClose() {
+    if (this._renderTimer !== null) clearTimeout(this._renderTimer);
+    this.contentEl.empty();
+  }
+
+  _scheduleRender(delay = 180) {
+    if (this._renderTimer !== null) clearTimeout(this._renderTimer);
+    this._renderTimer = setTimeout(() => {
+      this._renderTimer = null;
+      this.render();
+    }, delay);
+  }
+
+  _ownerProfiles(tasks) {
+    const configured = this.app.plugins.plugins["carrot-home"]?.settings?.contentAccounts;
+    const profiles = Array.isArray(configured) && configured.length
+      ? configured.map((account, index) => ({
+          id: String(account.id),
+          name: String(account.name || account.id),
+          color: OWNER_COLORS[index % OWNER_COLORS.length],
+        }))
+      : [
+          { id: "tofu", name: "tofu", color: OWNER_COLORS[0] },
+          { id: "qiuli", name: "qiuli", color: OWNER_COLORS[1] },
+          { id: "Q", name: "Q", color: OWNER_COLORS[2] },
+        ];
+    const known = new Set(profiles.map((profile) => profile.id));
+    for (const task of tasks) {
+      for (const owner of task.owners) {
+        if (known.has(owner)) continue;
+        known.add(owner);
+        profiles.push({
+          id: owner,
+          name: owner,
+          color: OWNER_COLORS[profiles.length % OWNER_COLORS.length],
+        });
+      }
+    }
+    if (tasks.some((task) => task.owners.length === 0)) {
+      profiles.push({ id: "__unassigned", name: "未分配", color: "#9ca3af" });
+    }
+    return profiles;
+  }
+
+  _readTasks() {
+    const tasks = [];
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (!file.path.startsWith("tasks/") || file.name === "README.md") continue;
+      const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
+      if (!frontmatter || frontmatter.type === "paper") continue;
+      const rawOwners = Array.isArray(frontmatter.content_accounts)
+        ? frontmatter.content_accounts
+        : frontmatter.content_accounts
+          ? [frontmatter.content_accounts]
+          : [];
+      const owners = rawOwners.map((owner) => String(owner)).filter(Boolean);
+      const status = String(frontmatter.status || "open");
+      const scheduled = dateKey(frontmatter.scheduled);
+      const due = dateKey(frontmatter.due);
+      tasks.push({
+        path: file.path,
+        file,
+        title: String(frontmatter.title || file.basename),
+        status,
+        statusLabel: STATUS_LABELS[status] || status,
+        done: status === "done" || status === "completed" || status === "cancelled" || status === "archived",
+        scheduled,
+        due,
+        priority: String(frontmatter.priority || "normal"),
+        owners,
+        date: scheduled || due || "",
+      });
+    }
+    return tasks;
+  }
+
+  _openTask(task) {
+    this.app.workspace.openLinkText(task.path, "", true);
+  }
+
+  _taskChip(task, ownerName) {
+    const chip = makeEl("button", "team-week-task");
+    chip.type = "button";
+    if (task.done) chip.classList.add("is-done");
+    if (task.status === "in-progress") chip.classList.add("is-progress");
+    if (task.priority === "high") chip.classList.add("is-high");
+    chip.append(makeEl("span", "team-week-task-title", task.title));
+    const meta = [];
+    if (task.due && task.due !== task.date) meta.push(`截止 ${task.due.slice(5).replace("-", "/")}`);
+    if (task.priority === "high") meta.push("高优先");
+    if (meta.length) chip.append(makeEl("span", "team-week-task-meta", meta.join(" · ")));
+    const ownerText = task.owners.length ? task.owners.join(" + ") : ownerName;
+    const tooltip = `${task.title}\n${ownerText} · ${task.date || "未排期"} · ${task.statusLabel}`;
+    chip.title = tooltip;
+    chip.setAttribute("aria-label", tooltip);
+    chip.addEventListener("click", () => this._openTask(task));
+    return chip;
+  }
+
+  async render() {
+    const contentEl = this.contentEl;
+    const previousScroll = contentEl.scrollTop;
+    contentEl.empty();
+    contentEl.scrollTop = 0;
+    contentEl.addClass("team-week-view");
+
+    const allTasks = this._readTasks();
+    const profiles = this._ownerProfiles(allTasks);
+    const start = this.weekStart;
+    const end = addDays(start, 6);
+    const startText = localDateString(start);
+    const endText = localDateString(end);
+    const todayText = localDateString();
+
+    const weekTasks = allTasks
+      .filter((task) => task.date && task.date >= startText && task.date <= endText)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+    const active = allTasks.filter((task) => !task.done);
+    const overdue = active.filter((task) => task.date && task.date < startText);
+    const unscheduled = active.filter((task) => !task.date);
+
+    const header = makeEl("header", "team-week-header");
+    const titleBlock = makeEl("div", "team-week-title-block");
+    titleBlock.append(
+      makeEl("div", "team-week-kicker", "毕业设计 · 团队分工"),
+      makeEl("div", "team-week-subtitle", "按计划开始日排；点任务可打开，用两侧箭头切换周。")
+    );
+    header.appendChild(titleBlock);
+
+    const controls = makeEl("div", "team-week-controls");
+    const previous = makeEl("button", "team-week-nav", "‹");
+    previous.type = "button";
+    previous.setAttribute("aria-label", "上一周");
+    previous.title = "上一周";
+    previous.addEventListener("click", () => {
+      this.weekStart = addDays(this.weekStart, -7);
+      this.render();
+    });
+    const next = makeEl("button", "team-week-nav", "›");
+    next.type = "button";
+    next.setAttribute("aria-label", "下一周");
+    next.title = "下一周";
+    next.addEventListener("click", () => {
+      this.weekStart = addDays(this.weekStart, 7);
+      this.render();
+    });
+    const currentWeek = makeEl("button", "team-week-today", "回到本周");
+    currentWeek.type = "button";
+    const thisWeek = localDateString(startOfWeek(new Date()));
+    currentWeek.disabled = localDateString(start) === thisWeek;
+    currentWeek.addEventListener("click", () => {
+      this.weekStart = startOfWeek(new Date());
+      this.render();
+    });
+    const range = makeEl("span", "team-week-range", weekRangeLabel(start, end));
+    const addButton = makeEl("button", "team-week-add", "＋ 新任务");
+    addButton.type = "button";
+    addButton.addEventListener("click", () => this.plugin.openQuickTask());
+    controls.append(previous, range, next, currentWeek, addButton);
+    header.appendChild(controls);
+    contentEl.appendChild(header);
+
+    const summary = makeEl("div", "team-week-summary");
+    const stats = [
+      { label: "本周", count: weekTasks.length },
+      { label: "待办", count: weekTasks.filter((task) => task.status === "open").length },
+      { label: "进行中", count: weekTasks.filter((task) => task.status === "in-progress").length },
+      { label: "已完成", count: weekTasks.filter((task) => task.done).length },
+    ];
+    if (overdue.length) stats.push({ label: "逾期未处理", count: overdue.length, warning: true });
+    if (unscheduled.length) stats.push({ label: "未排期", count: unscheduled.length, warning: true });
+    for (const stat of stats) {
+      const item = makeEl("span", "team-week-stat" + (stat.warning ? " is-warning" : ""));
+      item.append(makeEl("span", "team-week-stat-label", stat.label), makeEl("b", "", String(stat.count)));
+      summary.appendChild(item);
+    }
+    contentEl.appendChild(summary);
+
+    const gridWrap = makeEl("div", "team-week-grid-wrap");
+    const grid = makeEl("div", "team-week-grid");
+    grid.setAttribute("role", "grid");
+    grid.setAttribute("aria-label", `${weekRangeLabel(start, end)} 团队周计划`);
+    grid.appendChild(makeEl("div", "team-week-corner", "负责人"));
+
+    for (let index = 0; index < 7; index += 1) {
+      const day = addDays(start, index);
+      const dayText = localDateString(day);
+      const head = makeEl("div", "team-week-dayhead");
+      if (dayText === todayText) head.classList.add("is-today");
+      if (index >= 5) head.classList.add("is-weekend");
+      head.append(makeEl("span", "team-week-weekday", WEEKDAY_NAMES[index]), makeEl("span", "team-week-date", monthDay(day)));
+      if (dayText === todayText) head.append(makeEl("span", "team-week-today-tag", "今天"));
+      grid.appendChild(head);
+    }
+
+    for (const profile of profiles) {
+      const member = makeEl("div", "team-week-member");
+      member.style.setProperty("--team-owner-color", profile.color);
+      const count = weekTasks.filter(
+        (task) => primaryOwner(task) === profile.id && !task.done
+      ).length;
+      const name = makeEl("span", "team-week-owner-name", profile.name);
+      member.append(makeEl("span", "team-week-owner-dot"), name);
+      if (count) member.append(makeEl("span", "team-week-owner-count", String(count)));
+      grid.appendChild(member);
+
+      for (let index = 0; index < 7; index += 1) {
+        const day = addDays(start, index);
+        const dayText = localDateString(day);
+        const cell = makeEl("div", "team-week-cell");
+        cell.style.setProperty("--team-owner-color", profile.color);
+        if (dayText === todayText) cell.classList.add("is-today");
+        if (index >= 5) cell.classList.add("is-weekend");
+        const cellTasks = weekTasks.filter(
+          (task) => task.date === dayText && primaryOwner(task) === profile.id
+        );
+        for (const task of cellTasks) {
+          cell.appendChild(this._taskChip(task, profile.name));
+        }
+        grid.appendChild(cell);
+      }
+    }
+    gridWrap.appendChild(grid);
+    contentEl.appendChild(gridWrap);
+
+    if (weekTasks.length === 0) {
+      const empty = makeEl("div", "team-week-empty", "这一周还没有排期任务。写一条任务，或切换到别的周。");
+      contentEl.appendChild(empty);
+    }
+
+    const extras = makeEl("div", "team-week-extras");
+    const addExtraGroup = (label, items, tone) => {
+      if (!items.length) return;
+      const group = makeEl("div", "team-week-extra" + (tone ? " " + tone : ""));
+      group.append(makeEl("span", "team-week-extra-label", `${label} ${items.length}`));
+      for (const task of items) {
+        const link = makeEl("button", "team-week-extra-task", task.title);
+        link.type = "button";
+        link.title = `${task.title}\n${task.due ? `截止 ${task.due}` : task.scheduled ? `计划 ${task.scheduled}` : "未排期"}`;
+        link.addEventListener("click", () => this._openTask(task));
+        group.appendChild(link);
+      }
+      extras.appendChild(group);
+    };
+    addExtraGroup("逾期待处理", overdue, "is-warning");
+    addExtraGroup("未排期", unscheduled, "is-muted");
+    if (extras.childElementCount) contentEl.appendChild(extras);
+
+    contentEl.scrollTop = previousScroll;
+  }
+
+}
+
 class TeamHubHelper extends Plugin {
   async onload() {
     this._observer = null;
@@ -351,6 +678,7 @@ class TeamHubHelper extends Plugin {
       name: "快速新建任务",
       callback: () => this.openQuickTask(),
     });
+    this.registerView(TEAM_WEEK_VIEW, (leaf) => new TeamWeekView(leaf, this));
 
     this._quickCreateClick = (event) => {
       const target = event.target instanceof Element ? event.target : null;

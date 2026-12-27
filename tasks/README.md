@@ -11,7 +11,7 @@
 
 任务不是项目事实源：项目当前结论与决策在 [`projects/thesis/README.md`](../projects/thesis/README.md)；已完成的任务可以归档，但不要删除有价值的上下文。
 
-- 甘特图读取同一批 TaskNotes 任务。当前已注册的项目是 [`projects/thesis/README.md`](../projects/thesis/README.md)（`carrotProject: true`、`title: 毕业设计`）。在甘特图项目行点“+ 任务”会自动把 `projects` 指向它；也可在 TaskNotes 中编辑任务的 `projects` 字段。
+- **团队周计划**直接读取同一批 TaskNotes 任务：主页第四块按周一到周日 × tofu / qiuli / Q 展示，按计划开始日排；点任务打开笔记，箭头切换周，顶部「＋ 新任务」回到极简弹窗；逾期和未排期单独列在下方。它只针对 [`projects/thesis/README.md`](../projects/thesis/README.md) 一个项目，没有项目选择器；需要改日期、负责人或项目，点开任务后在 TaskNotes 里编辑 `scheduled` / `due` / `content_accounts` / `projects`。
 - **负责人**：极简弹窗里直接点 **tofu / qiuli / Q** 中的一位，底层会写入 `content_accounts: [tofu]` 或 `content_accounts: [Q]`；这也是看板卡片底部显示的成员标签和「负责人」筛选的依据。弹窗会记住上次选择，一个任务只选一位主负责人。
 - 也可以从 TaskNotes 的**完整新建/编辑窗口**，在「负责人」字段输入 `tofu`、`qiuli` 或 `Q`；所有入口读写同一个 `content_accounts` 字段，不需要重复填。
 - 不要再在标题前加 `[tofu]` 或正文首行写负责人；这两个字段已由插件自动读写。看板任务卡会显示「负责人：…」与成员标签。
