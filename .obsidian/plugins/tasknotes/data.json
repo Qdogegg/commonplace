@@ -111,7 +111,7 @@
     "defaultDueDate": "none",
     "defaultDueTime": "none",
     "defaultScheduledDate": "today",
-    "defaultScheduledTime": "none",
+    "defaultScheduledTime": "09:00",
     "bodyTemplate": "_meta/templates/task.md",
     "useBodyTemplate": true,
     "occurrenceBodyTemplate": "",

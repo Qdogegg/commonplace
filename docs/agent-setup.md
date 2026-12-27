@@ -107,7 +107,7 @@ python tools/validate_vault.py
 ## 7. 安装验收清单
 
 - [ ] `git lfs pull` 后 `literature/*/paper.pdf` 能打开；
-- [ ] Obsidian 能看到 Carrot Home、任务看板、团队时间线（按负责人分组的横向色条），并能切换日 / 周 / 月；
+- [ ] Obsidian 能看到 Carrot Home、任务看板、团队时间线（按负责人分组的横向色条），并能切换日 / 周 / 月；日视图有 00:00–24:00 小时轴；
 - [ ] `obsidian version` 可用（可选；不可用不影响直接读写文件）；
 - [ ] DSH 能选择本仓库为工作区，且只读检查回答引用了 `AGENTS.md` 规则；
 - [ ] 会话中能看到或加载 `.agents/skills`；没有时已复制到 `%USERPROFILE%\.dsh\skills\`；

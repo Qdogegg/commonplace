@@ -1,9 +1,9 @@
 {
   "id": "team-hub-helper",
   "name": "团队界面助手",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "minAppVersion": "1.5.0",
-  "description": "极简快速新建任务；团队时间线（日/周/月瀑布色条）；主页手动拉取/提交推送/自动同步开关；负责人文案统一和动态同步状态。",
+  "description": "极简快速新建任务（可填开始/结束时间）；团队时间线（日/周/月瀑布色条，日视图小时轴）；手动 Git 同步按钮和动态同步状态。",
   "author": "Q",
   "isDesktopOnly": true
 }

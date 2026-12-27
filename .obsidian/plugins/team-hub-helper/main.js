@@ -95,6 +95,31 @@ function dateKey(value) {
   return match ? match[0] : "";
 }
 
+function dateTimeParts(value) {
+  if (!value) return { date: "", time: "" };
+  if (value instanceof Date) {
+    return {
+      date: localDateString(value),
+      time: `${twoDigits(value.getHours())}:${twoDigits(value.getMinutes())}`,
+    };
+  }
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);
+  return match ? { date: match[1], time: match[2] || "" } : { date: "", time: "" };
+}
+
+function timeToMinutes(value) {
+  if (!/^\d{2}:\d{2}$/.test(value || "")) return null;
+  const [hours, minutes] = value.split(":").map(Number);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+function minutesToTime(total) {
+  const minutes = Math.max(0, Math.min(24 * 60, Math.round(total)));
+  if (minutes === 24 * 60) return "24:00";
+  return `${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
+}
+
 function monthDay(date) {
   return `${date.getMonth() + 1}/${date.getDate()}`;
 }
@@ -124,6 +149,20 @@ function taskSpan(task) {
 
 function shortDate(value) {
   return value ? value.slice(5).replace("-", "/") : "";
+}
+
+function taskWhenLabel(task, span) {
+  const start = shortDate(span.start);
+  const end = shortDate(span.end);
+  const startTime = task.scheduled === span.start ? task.scheduledTime || "" : "";
+  const endTime = task.due === span.end ? task.dueTime || "" : "";
+  if (span.start === span.end) {
+    if (startTime && endTime) return `${start} ${startTime}–${endTime}`;
+    if (startTime) return `${start} ${startTime}`;
+    if (endTime) return `${start} ${endTime}`;
+    return start;
+  }
+  return `${start}${startTime ? " " + startTime : ""} → ${end}${endTime ? " " + endTime : ""}`;
 }
 
 function makeEl(tag, className, text) {
@@ -161,7 +200,7 @@ class QuickTaskModal extends Modal {
     this.owner = owners.some((account) => account.id === rememberedOwner) ? rememberedOwner : "";
 
     this.contentEl.appendChild(
-      makeEl("p", "team-quick-hint", "只需要写标题、选负责人；其余沿用默认。Enter 创建，Esc 取消。")
+      makeEl("p", "team-quick-hint", "只需要写标题、选负责人；开始日期默认今天、开始时间默认 09:00，可改。Enter 创建，Esc 取消。")
     );
 
     const form = makeEl("form", "team-quick-form");
@@ -197,13 +236,24 @@ class QuickTaskModal extends Modal {
     form.appendChild(ownerField);
 
     const dateField = makeEl("div", "team-quick-field");
-    const dateLabel = makeEl("label", "team-quick-label", "计划开始");
+    const dateLabel = makeEl("label", "team-quick-label", "计划开始（日期 + 开始时间）");
     dateLabel.htmlFor = "team-quick-schedule-input";
     this.scheduleInput = makeEl("input", "team-quick-date");
     this.scheduleInput.id = "team-quick-schedule-input";
     this.scheduleInput.type = "date";
     this.scheduleInput.value = localDateString();
-    dateField.append(dateLabel, this.scheduleInput);
+    this.scheduleTimeInput = makeEl("input", "team-quick-time");
+    this.scheduleTimeInput.id = "team-quick-schedule-time-input";
+    this.scheduleTimeInput.type = "time";
+    this.scheduleTimeInput.setAttribute("aria-label", "开始时间（可选）");
+    this.scheduleTimeInput.title = "开始时间（可选；留空为时间未定）";
+    const defaultScheduledTime = taskNotes?.settings?.taskCreationDefaults?.defaultScheduledTime;
+    if (defaultScheduledTime && defaultScheduledTime !== "none") {
+      this.scheduleTimeInput.value = defaultScheduledTime;
+    }
+    const scheduleRow = makeEl("div", "team-quick-datetime");
+    scheduleRow.append(this.scheduleInput, this.scheduleTimeInput);
+    dateField.append(dateLabel, scheduleRow);
     form.appendChild(dateField);
 
     const defaults = makeEl("div", "team-quick-defaults");
@@ -217,15 +267,22 @@ class QuickTaskModal extends Modal {
     form.appendChild(defaults);
 
     const more = makeEl("details", "team-quick-more");
-    more.appendChild(makeEl("summary", "", "更多选项：截止日期 / 优先级"));
+    more.appendChild(makeEl("summary", "", "更多选项：截止日期 / 结束时间 / 优先级"));
     const moreBody = makeEl("div", "team-quick-more-body");
     const dueField = makeEl("div", "team-quick-field");
-    const dueLabel = makeEl("label", "team-quick-label", "截止日期（可选）");
+    const dueLabel = makeEl("label", "team-quick-label", "截止日期 / 结束时间（可选）");
     dueLabel.htmlFor = "team-quick-due-input";
     this.dueInput = makeEl("input", "team-quick-date");
     this.dueInput.id = "team-quick-due-input";
     this.dueInput.type = "date";
-    dueField.append(dueLabel, this.dueInput);
+    this.dueTimeInput = makeEl("input", "team-quick-time");
+    this.dueTimeInput.id = "team-quick-due-time-input";
+    this.dueTimeInput.type = "time";
+    this.dueTimeInput.setAttribute("aria-label", "截止时间 / 结束时间（可选）");
+    this.dueTimeInput.title = "结束时间（可选；留空则按预计时长或默认 60 分钟显示）";
+    const dueRow = makeEl("div", "team-quick-datetime");
+    dueRow.append(this.dueInput, this.dueTimeInput);
+    dueField.append(dueLabel, dueRow);
     const priorityField = makeEl("div", "team-quick-field");
     const priorityLabel = makeEl("label", "team-quick-label", "优先级");
     priorityLabel.htmlFor = "team-quick-priority-select";
@@ -322,14 +379,24 @@ class QuickTaskModal extends Modal {
 
     const ownerField = taskNotes.settings?.userFields?.find((field) => field.id === "owner");
     const ownerKey = ownerField?.key || "content_accounts";
+    const scheduleDate = this.scheduleInput.value;
+    const scheduleTime = this.scheduleTimeInput.value;
+    const scheduled = scheduleDate
+      ? scheduleTime
+        ? `${scheduleDate}T${scheduleTime}`
+        : scheduleDate
+      : undefined;
+    const dueDate = this.dueInput?.value || (this.dueTimeInput?.value ? scheduleDate : "");
+    const dueTime = this.dueTimeInput?.value || "";
+    const due = dueDate ? (dueTime ? `${dueDate}T${dueTime}` : dueDate) : undefined;
     const payload = {
       title,
-      scheduled: this.scheduleInput.value || undefined,
+      scheduled,
       priority: this.prioritySelect.value,
       customFrontmatter: { [ownerKey]: [this.owner] },
       creationContext: "team-hub-helper-quick-create",
     };
-    if (this.dueInput?.value) payload.due = this.dueInput.value;
+    if (due) payload.due = due;
 
     this.saving = true;
     this._setError("");
@@ -465,8 +532,10 @@ class TeamWeekView extends ItemView {
           : [];
       const owners = rawOwners.map((owner) => String(owner)).filter(Boolean);
       const status = String(frontmatter.status || "open");
-      const scheduled = dateKey(frontmatter.scheduled);
-      const due = dateKey(frontmatter.due);
+      const scheduledParts = dateTimeParts(frontmatter.scheduled);
+      const dueParts = dateTimeParts(frontmatter.due);
+      const scheduled = scheduledParts.date;
+      const due = dueParts.date;
       tasks.push({
         path: file.path,
         file,
@@ -475,7 +544,9 @@ class TeamWeekView extends ItemView {
         statusLabel: STATUS_LABELS[status] || status,
         done: status === "done" || status === "completed" || status === "cancelled" || status === "archived",
         scheduled,
+        scheduledTime: scheduledParts.time,
         due,
+        dueTime: dueParts.time,
         priority: String(frontmatter.priority || "normal"),
         owners,
         date: scheduled || due || "",
@@ -580,7 +651,183 @@ class TeamWeekView extends ItemView {
     if (extras.childElementCount) contentEl.appendChild(extras);
   }
 
+  _renderDayTimeline(contentEl, allTasks, profiles, dayDate, todayText) {
+    const dayText = localDateString(dayDate);
+    const periodItems = allTasks
+      .map((task) => ({ task, span: taskSpan(task) }))
+      .filter(({ span }) => span && span.start <= dayText && span.end >= dayText);
+    const periodTasks = periodItems.map(({ task }) => task);
+    const active = allTasks.filter((task) => !task.done);
+    const overdue = active.filter((task) => {
+      const span = taskSpan(task);
+      return span && span.end < dayText;
+    });
+    const unscheduled = active.filter((task) => !taskSpan(task));
+
+    this._appendSummary(contentEl, [
+      { label: dayText === todayText ? "今天" : "当天", count: periodTasks.length },
+      { label: "待办", count: periodTasks.filter((task) => task.status === "open").length },
+      { label: "进行中", count: periodTasks.filter((task) => task.status === "in-progress").length },
+      { label: "已完成", count: periodTasks.filter((task) => task.done).length },
+      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
+      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
+    ]);
+
+    const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+    const timedByOwner = new Map(profiles.map((profile) => [profile.id, []]));
+    const untimed = [];
+    for (const item of periodItems) {
+      const { task, span } = item;
+      let start = null;
+      if (task.scheduled === dayText && task.scheduledTime) {
+        start = timeToMinutes(task.scheduledTime);
+      }
+      let end = null;
+      let explicitEnd = false;
+      if (start !== null) {
+        if (task.due === dayText && task.dueTime) {
+          const dueMinutes = timeToMinutes(task.dueTime);
+          if (dueMinutes !== null && dueMinutes > start) {
+            end = dueMinutes;
+            explicitEnd = true;
+          }
+        }
+        if (end === null) {
+          const estimate = Number(task.timeEstimate);
+          const duration = Number.isFinite(estimate) && estimate > 0 && estimate <= 12 * 60 ? estimate : 60;
+          end = Math.min(24 * 60, start + duration);
+          if (end <= start) end = Math.min(24 * 60, start + 60);
+        }
+      }
+      if (start !== null && end !== null) {
+        timedByOwner.get(primaryOwner(task))?.push({ task, span, start, end, explicitEnd });
+      } else {
+        untimed.push(item);
+      }
+    }
+
+    if (untimed.length) {
+      const block = makeEl("section", "team-day-untimed");
+      block.append(makeEl("div", "team-day-untimed-title", `时间未定 / 全天 · ${untimed.length} 项`));
+      const list = makeEl("div", "team-day-untimed-list");
+      for (const { task } of untimed.sort((a, b) => a.task.title.localeCompare(b.task.title))) {
+        const ownerId = primaryOwner(task);
+        const profile = profileById.get(ownerId) || profiles[0];
+        const chip = makeEl("button", "team-day-untimed-chip");
+        chip.type = "button";
+        chip.style.setProperty("--team-owner-color", profile.color);
+        chip.append(
+          makeEl("span", "team-day-untimed-owner", profile.name),
+          makeEl("span", "team-day-untimed-name", task.title)
+        );
+        chip.title = `${task.title}\n${profile.name} · ${task.statusLabel}\n未填开始时间，未进入小时轴`;
+        chip.setAttribute("aria-label", chip.title);
+        chip.addEventListener("click", () => this._openTask(task));
+        list.appendChild(chip);
+      }
+      block.appendChild(list);
+      contentEl.appendChild(block);
+    }
+
+    const timedTotal = Array.from(timedByOwner.values()).reduce((sum, items) => sum + items.length, 0);
+
+    const wrap = makeEl("div", "team-gantt-wrap");
+    const chart = makeEl("div", "team-gantt-chart mode-day-hourly");
+    const axis = makeEl("div", "team-gantt-axis");
+    axis.appendChild(makeEl("div", "team-gantt-label-head", "任务"));
+    const headCells = makeEl("div", "team-gantt-daycells team-day-hour-head");
+    headCells.style.gridTemplateColumns = "repeat(24, minmax(0, 1fr))";
+    const now = new Date();
+    const currentHour = now.getHours();
+    for (let hour = 0; hour < 24; hour += 1) {
+      const cell = makeEl("div", "team-gantt-daycell team-day-hour-cell");
+      if (dayText === todayText && hour === currentHour) cell.classList.add("is-now");
+      cell.appendChild(makeEl("span", "team-day-hour-label", `${twoDigits(hour)}:00`));
+      headCells.appendChild(cell);
+    }
+    axis.appendChild(headCells);
+    chart.appendChild(axis);
+
+    for (const profile of profiles) {
+      const ownerItems = periodItems.filter(({ task }) => primaryOwner(task) === profile.id);
+      const timed = timedByOwner.get(profile.id) || [];
+      const groupHeader = makeEl("div", "team-gantt-group-header");
+      groupHeader.style.setProperty("--team-owner-color", profile.color);
+      groupHeader.append(
+        makeEl("span", "team-week-owner-dot"),
+        makeEl("span", "team-gantt-owner-name", profile.name),
+        makeEl("span", "team-gantt-group-count", `${ownerItems.length} 项`)
+      );
+      chart.appendChild(groupHeader);
+
+      if (!timed.length) {
+        chart.appendChild(makeEl("div", "team-gantt-empty-row", "没有带时间的任务"));
+        continue;
+      }
+
+      timed.sort((a, b) => a.start - b.start || a.task.title.localeCompare(b.task.title));
+      for (const entry of timed) {
+        const { task, start, end, explicitEnd } = entry;
+        const timeLabel = `${minutesToTime(start)}–${minutesToTime(end)}`;
+        const row = makeEl("div", "team-gantt-row team-day-hour-row");
+        row.style.setProperty("--team-owner-color", profile.color);
+        if (task.done) row.classList.add("is-done");
+
+        const metaParts = [task.statusLabel, timeLabel];
+        if (task.priority === "high") metaParts.push("高优先");
+        const label = makeEl("button", "team-gantt-task-label");
+        label.type = "button";
+        label.title = `${task.title}\n${profile.name} · ${task.statusLabel}\n${timeLabel}${explicitEnd ? "" : "\n未填结束时间，按预计时长或默认 60 分钟显示"}`;
+        label.setAttribute("aria-label", label.title);
+        label.append(
+          makeEl("span", "team-gantt-task-name", task.title),
+          makeEl("span", "team-gantt-task-meta", metaParts.join(" · "))
+        );
+        label.addEventListener("click", () => this._openTask(task));
+
+        const track = makeEl("div", "team-gantt-track team-gantt-hour-track");
+        const background = makeEl("div", "team-gantt-track-bg team-gantt-hour-bg");
+        background.style.gridTemplateColumns = "repeat(24, minmax(0, 1fr))";
+        for (let hour = 0; hour < 24; hour += 1) {
+          const cell = makeEl("span", "team-gantt-bg-cell team-day-hour-bg-cell");
+          if (dayText === todayText && hour === currentHour) cell.classList.add("is-now");
+          background.appendChild(cell);
+        }
+        track.appendChild(background);
+
+        const bar = makeEl("button", "team-gantt-bar team-gantt-hour-bar");
+        bar.type = "button";
+        bar.style.setProperty("--team-owner-color", profile.color);
+        bar.style.left = `${(start / 1440) * 100}%`;
+        bar.style.width = `${Math.max(0.5, ((end - start) / 1440) * 100)}%`;
+        if (task.done) bar.classList.add("is-done");
+        if (task.status === "in-progress") bar.classList.add("is-progress");
+        if (task.priority === "high") bar.classList.add("is-high");
+        if (!explicitEnd) bar.classList.add("is-provisional");
+        bar.title = label.title;
+        bar.setAttribute("aria-label", `${task.title}\n${profile.name} · ${task.statusLabel}\n${timeLabel}`);
+        bar.addEventListener("click", () => this._openTask(task));
+        track.appendChild(bar);
+        row.append(label, track);
+        chart.appendChild(row);
+      }
+    }
+
+    wrap.appendChild(chart);
+    contentEl.appendChild(wrap);
+    if (timedTotal === 0) {
+      contentEl.appendChild(
+        makeEl("div", "team-week-empty", "还没有填具体开始时间的任务。新建或编辑任务时补上开始时间，就会按小时显示在这里。")
+      );
+    }
+    this._appendExtras(contentEl, overdue, unscheduled);
+  }
+
   _renderTimeline(contentEl, allTasks, profiles, start, end, todayText, mode) {
+    if (mode === "day") {
+      this._renderDayTimeline(contentEl, allTasks, profiles, start, todayText);
+      return;
+    }
     const days = [];
     for (let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate()); cursor <= end; cursor = addDays(cursor, 1)) {
       days.push(cursor);
@@ -681,9 +928,9 @@ class TeamWeekView extends ItemView {
         row.style.setProperty("--team-owner-color", profile.color);
         if (task.done) row.classList.add("is-done");
 
-        const rangeText = span.start === span.end ? span.start : `${span.start} → ${span.end}`;
+        const rangeText = taskWhenLabel(task, span);
         const metaParts = [task.statusLabel];
-        metaParts.push(span.start === span.end ? shortDate(span.start) : `${shortDate(span.start)} → ${shortDate(span.end)}`);
+        metaParts.push(rangeText);
         if (task.priority === "high") metaParts.push("高优先");
         const label = makeEl("button", "team-gantt-task-label");
         label.type = "button";
@@ -753,7 +1000,7 @@ class TeamWeekView extends ItemView {
     let nextLabel;
     if (mode === "day") {
       periodLabel = `${this.anchorDate.getFullYear()}年${this.anchorDate.getMonth() + 1}月${this.anchorDate.getDate()}日 · ${WEEKDAY_NAMES[weekdayIndex(this.anchorDate)]}`;
-      subtitle = "按负责人分组的当天时间线；点任务或色条打开，用左右箭头切换日期。";
+      subtitle = "按负责人分组的当天小时轴（00:00–24:00）；填了开始时间的任务按实际时段显示，未填时间的列在下方。";
       previousLabel = "前一天";
       nextLabel = "后一天";
     } else if (mode === "month") {
@@ -763,7 +1010,7 @@ class TeamWeekView extends ItemView {
       nextLabel = "下一月";
     } else {
       periodLabel = weekRangeLabel(startOfWeek(this.anchorDate), addDays(startOfWeek(this.anchorDate), 6));
-      subtitle = "按负责人分组的周时间线；色条从计划开始日画到截止日（无截止则只标当天）。";
+      subtitle = "按负责人分组的周时间线；色条从计划开始日画到截止日（无截止则只标当天），时间显示在任务左侧。";
       previousLabel = "上一周";
       nextLabel = "下一周";
     }
