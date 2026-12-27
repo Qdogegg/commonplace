@@ -14,14 +14,15 @@ function button(parent, label, action, icon) {
 }
 
 class Backup extends Modal {
-  constructor(plugin) {
+  constructor(plugin, push) {
     super(plugin.app)
+    this.push = push
     this.plugin = plugin
   }
 
   async onOpen() {
     const root = this.contentEl
-    this.setTitle('立即备份')
+    this.setTitle(this.push ? '立即备份' : '手动提交 · 仅本地')
     const info = root.createEl('p', {text:'正在检查 Git…'})
     const git = this.plugin.git.bind(this.plugin)
     try {
@@ -45,13 +46,14 @@ class Backup extends Modal {
         check.onchange()
         line.createSpan({text:row})
       }
-      if (!rows.length) list.setText('没有文件变更，可推送已有提交。')
+      if (!rows.length) list.setText(this.push ? '没有文件变更，可推送已有提交。' : '没有文件变更')
       const message = root.createEl('input',{type:'text',cls:'thesis-message',attr:{'aria-label':'提交说明'}})
       message.value = '备份研究笔记 · ' + new Date().toLocaleString('zh-CN',{hour12:false})
       message.select()
       const result = root.createEl('p')
-      const submit = button(root,'提交并推送', async () => {
+      const submit = button(root,this.push ? '提交并推送' : '提交到本地', async () => {
         if (this.plugin.busy) return
+        if (!this.push && !selected.size) return result.setText('请选择文件')
         if (selected.size && !message.value.trim()) return result.setText('请填写提交说明')
         this.plugin.busy = true
         submit.disabled = true
@@ -65,6 +67,11 @@ class Backup extends Modal {
             await git('--literal-pathspecs','add','-A','--',...selected)
             await git('commit','-m',message.value.trim())
             committed = true
+          }
+          if (!this.push) {
+            new Notice('已提交到本地 · ' + branch)
+            this.close()
+            return
           }
           await git('push','-u','origin','HEAD:refs/heads/' + branch)
           new Notice('已推送到 ' + branch + ' · ' + (await git('rev-parse','--short','HEAD')).trim())
@@ -105,6 +112,23 @@ class Home extends ItemView {
     const hero = page.createDiv({cls:'thesis-hero'})
     hero.createEl('h1',{text:'毕业设计 · 团队工作台'})
     button(hero,'立即备份',()=>this.plugin.backup(),'cloud-upload')
+    const controls = page.createDiv({cls:'thesis-controls'})
+    button(controls,'手动拉取',()=>this.plugin.sync('pull'),'download')
+    button(controls,'手动提交',()=>this.plugin.backup(false),'git-commit-horizontal')
+    for (const [mode,label,minutes] of [['pull','自动拉取',10],['commit','自动提交并推送',15]]) {
+      const toggle = button(controls,label,()=>{
+        this.plugin.toggle(mode,minutes)
+        refresh()
+      })
+      const refresh = () => {
+        const enabled = this.plugin.enabled(mode)
+        toggle.setText(label + (enabled ? ' · 每' + minutes + '分钟' : ' · 关'))
+        toggle.setAttribute('aria-pressed',String(enabled))
+        toggle.toggleClass('mod-cta',enabled)
+      }
+      refresh()
+    }
+    page.createEl('small',{text:'自动提交已跟踪文件的修改，并将当前分支的待推送提交发布到公开仓库。新文件请手动勾选。'})
     const open = file => this.app.workspace.openLinkText(file,'',true)
     const files = this.app.vault.getMarkdownFiles()
     const papers = files.filter(f=>/^literature\/[^/]+\//.test(f.path))
@@ -147,9 +171,86 @@ module.exports = class Team extends Plugin {
     const {stdout} = await execute('git',args,{cwd:this.app.vault.adapter.getBasePath(),env,timeout:120000,maxBuffer:4194304})
     return stdout
   }
-  backup() {
+  enabled(mode) {
+    return this.app.loadLocalStorage('thesis-home-' + mode) !== 'off'
+  }
+  toggle(mode, minutes) {
+    const enable = !this.enabled(mode)
+    this.app.saveLocalStorage('thesis-home-' + mode,enable ? 'on' : 'off')
+    this.schedule(mode,minutes)
+  }
+  schedule(mode,minutes) {
+    window.clearInterval(this.timers[mode])
+    if (this.enabled(mode)) {
+      this.timers[mode] = window.setInterval(()=>this.sync(mode,true),minutes*60000)
+    }
+  }
+  async sync(mode, automatic=false) {
+    if (this.busy || this.dialog) {
+      if (!automatic) new Notice('请先完成当前 Git 操作')
+      return
+    }
+    this.busy = true
+    try {
+      const branch = (await this.git('symbolic-ref','--short','HEAD')).trim()
+      const status = await this.git('status','--porcelain','-uno')
+      if (mode === 'pull') {
+        if (status) {
+          if (!automatic) new Notice('请先提交本地改动，再拉取')
+          return
+        }
+        const before = await this.git('rev-parse','HEAD')
+        await this.git('pull','--ff-only','--no-rebase','--no-autostash')
+        const changed = before !== await this.git('rev-parse','HEAD')
+        if (changed || !automatic) new Notice(branch + (changed ? ' 已拉取更新' : ' 已是最新版本'))
+      } else {
+        const key = 'thesis-home-pending-' + branch
+        const pending = this.app.loadLocalStorage(key)
+        if (!status && !pending) return
+        const remote = (await this.git('remote','get-url','--push','--all','origin')).trim()
+        if (!/^(https:\/\/github\.com\/|git@github\.com:)Qdogegg\/commonplace(\.git)?$/i.test(remote))
+          throw Error('请检查团队仓库 origin 地址')
+        if (pending) {
+          if (!await this.pushAuto(branch,key,pending)) return
+          if (!status) return
+        }
+        if (status.split('\n').some(line=>line && !line.startsWith(' M '))) {
+          new Notice('有暂存、删除或冲突文件，请手动提交')
+          return
+        }
+        await this.git('commit','-a','-m','自动提交 · ' + new Date().toLocaleString('zh-CN',{hour12:false}))
+        const commit = (await this.git('rev-parse','HEAD')).trim()
+        this.app.saveLocalStorage(key,commit)
+        await this.pushAuto(branch,key,commit)
+      }
+    } catch (error) {
+      new Notice((mode === 'pull' ? '拉取失败，检查上游分支与网络。' : '自动提交失败。') + (error.stderr || error.message).slice(-260),9000)
+    } finally {
+      this.busy = false
+    }
+  }
+  async pushAuto(branch,key,commit) {
+    try {
+      await this.git('merge-base','--is-ancestor',commit,'refs/heads/' + branch)
+      const upstream = 'refs/remotes/origin/' + branch
+      const refs = await this.git('for-each-ref','--format=%(refname)','--contains',commit,upstream)
+      if (!refs.split('\n').includes(upstream)) {
+        await this.git('push','origin',commit + ':refs/heads/' + branch)
+      }
+      this.app.saveLocalStorage(key,null)
+      new Notice(branch + ' 已同步至远端 · ' + commit.slice(0,7))
+      return true
+    } catch (error) {
+      new Notice(branch + ' 已本地提交，推送未完成，下次自动重试。' + (error.stderr || error.message).slice(-200),9000)
+      return false
+    }
+  }
+  backup(push=true) {
     if (this.busy) return new Notice('正在备份中')
-    new Backup(this).open()
+    if (this.dialog) return
+    this.dialog = new Backup(this,push)
+    this.dialog.onClose = () => { this.dialog = null }
+    this.dialog.open()
   }
   async home() {
     const workspace = this.app.workspace
@@ -161,6 +262,10 @@ module.exports = class Team extends Plugin {
     await workspace.revealLeaf(leaf)
   }
   onload() {
+    this.timers = {}
+    this.schedule('pull',10)
+    this.schedule('commit',15)
+    this.register(()=>Object.values(this.timers).forEach(id=>window.clearInterval(id)))
     this.registerView(VIEW,leaf=>new Home(leaf,this))
     for (const [id,icon,name,callback] of [
       ['home','house','团队主页',()=>this.home()],

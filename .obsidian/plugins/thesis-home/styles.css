@@ -15,3 +15,5 @@
 .thesis-files { max-height:35vh; overflow:auto; margin-bottom:16px; }
 .thesis-files label { display:flex; align-items:center; gap:8px; padding:5px; overflow-wrap:anywhere; }
 .thesis-message { width:100%; }
+.thesis-controls { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 8px; }
+.thesis-controls button { flex:1 0 auto; justify-content:center; }
