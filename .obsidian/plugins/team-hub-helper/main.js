@@ -23,6 +23,7 @@ const OPERATION_LABELS = {
   5: "切换分支中",
 };
 const OWNER_STORAGE_KEY = "team-hub-helper:last-owner";
+const CALENDAR_MODE_KEY = "team-hub-helper:calendar-mode";
 const PRIORITY_LABELS = { none: "无", low: "低", normal: "普通", high: "高" };
 const TEAM_WEEK_VIEW = "team-week-view";
 const WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
@@ -103,6 +104,10 @@ function weekRangeLabel(start, end) {
     return `${start.getFullYear()}年${start.getMonth() + 1}月${start.getDate()}日 — ${end.getFullYear()}年${end.getMonth() + 1}月${end.getDate()}日`;
   }
   return `${start.getMonth() + 1}月${start.getDate()}日 — ${end.getMonth() + 1}月${end.getDate()}日`;
+}
+
+function weekdayIndex(date) {
+  return (date.getDay() + 6) % 7;
 }
 
 function primaryOwner(task) {
@@ -351,7 +356,15 @@ class TeamWeekView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
-    this.weekStart = startOfWeek(new Date());
+    const now = new Date();
+    this.anchorDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let savedMode = null;
+    try {
+      savedMode = window.localStorage.getItem(CALENDAR_MODE_KEY);
+    } catch {
+      // The default week view remains usable if local storage is unavailable.
+    }
+    this.viewMode = ["day", "week", "month"].includes(savedMode) ? savedMode : "week";
     this._renderTimer = null;
   }
 
@@ -360,7 +373,7 @@ class TeamWeekView extends ItemView {
   }
 
   getDisplayText() {
-    return "团队周计划";
+    return "团队日历";
   }
 
   getIcon() {
@@ -463,14 +476,16 @@ class TeamWeekView extends ItemView {
     this.app.workspace.openLinkText(task.path, "", true);
   }
 
-  _taskChip(task, ownerName) {
+  _taskChip(task, ownerName, ownerColor) {
     const chip = makeEl("button", "team-week-task");
     chip.type = "button";
+    if (ownerColor) chip.style.setProperty("--team-owner-color", ownerColor);
     if (task.done) chip.classList.add("is-done");
     if (task.status === "in-progress") chip.classList.add("is-progress");
     if (task.priority === "high") chip.classList.add("is-high");
     chip.append(makeEl("span", "team-week-task-title", task.title));
     const meta = [];
+    if (task.status === "in-progress") meta.push("进行中");
     if (task.due && task.due !== task.date) meta.push(`截止 ${task.due.slice(5).replace("-", "/")}`);
     if (task.priority === "high") meta.push("高优先");
     if (meta.length) chip.append(makeEl("span", "team-week-task-meta", meta.join(" · ")));
@@ -478,25 +493,86 @@ class TeamWeekView extends ItemView {
     const tooltip = `${task.title}\n${ownerText} · ${task.date || "未排期"} · ${task.statusLabel}`;
     chip.title = tooltip;
     chip.setAttribute("aria-label", tooltip);
-    chip.addEventListener("click", () => this._openTask(task));
+    chip.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this._openTask(task);
+    });
     return chip;
   }
 
-  async render() {
-    const contentEl = this.contentEl;
-    const previousScroll = contentEl.scrollTop;
-    contentEl.empty();
-    contentEl.scrollTop = 0;
-    contentEl.addClass("team-week-view");
+  _setViewMode(mode) {
+    if (!["day", "week", "month"].includes(mode)) return;
+    this.viewMode = mode;
+    try {
+      window.localStorage.setItem(CALENDAR_MODE_KEY, mode);
+    } catch {
+      // View switching still works for this session.
+    }
+    this.contentEl.scrollTop = 0;
+    this.render();
+  }
 
-    const allTasks = this._readTasks();
-    const profiles = this._ownerProfiles(allTasks);
-    const start = this.weekStart;
+  _shiftPeriod(delta) {
+    if (this.viewMode === "month") {
+      this.anchorDate = new Date(this.anchorDate.getFullYear(), this.anchorDate.getMonth() + delta, 1);
+    } else {
+      this.anchorDate = addDays(this.anchorDate, delta * (this.viewMode === "week" ? 7 : 1));
+    }
+    this.render();
+  }
+
+  _goToday() {
+    const now = new Date();
+    this.anchorDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    this.render();
+  }
+
+  _isCurrentPeriod(today) {
+    if (this.viewMode === "day") return localDateString(this.anchorDate) === localDateString(today);
+    if (this.viewMode === "week") {
+      return localDateString(startOfWeek(this.anchorDate)) === localDateString(startOfWeek(today));
+    }
+    return (
+      this.anchorDate.getFullYear() === today.getFullYear() &&
+      this.anchorDate.getMonth() === today.getMonth()
+    );
+  }
+
+  _appendSummary(contentEl, stats) {
+    const summary = makeEl("div", "team-week-summary");
+    for (const stat of stats) {
+      const item = makeEl("span", "team-week-stat" + (stat.warning ? " is-warning" : ""));
+      item.append(makeEl("span", "team-week-stat-label", stat.label), makeEl("b", "", String(stat.count)));
+      summary.appendChild(item);
+    }
+    contentEl.appendChild(summary);
+  }
+
+  _appendExtras(contentEl, overdue, unscheduled) {
+    const extras = makeEl("div", "team-week-extras");
+    const addExtraGroup = (label, items, tone) => {
+      if (!items.length) return;
+      const group = makeEl("div", "team-week-extra" + (tone ? " " + tone : ""));
+      group.append(makeEl("span", "team-week-extra-label", `${label} ${items.length}`));
+      for (const task of items) {
+        const link = makeEl("button", "team-week-extra-task", task.title);
+        link.type = "button";
+        link.title = `${task.title}\n${task.due ? `截止 ${task.due}` : task.scheduled ? `计划 ${task.scheduled}` : "未排期"}`;
+        link.addEventListener("click", () => this._openTask(task));
+        group.appendChild(link);
+      }
+      extras.appendChild(group);
+    };
+    addExtraGroup("逾期待处理", overdue, "is-warning");
+    addExtraGroup("未排期", unscheduled, "is-muted");
+    if (extras.childElementCount) contentEl.appendChild(extras);
+  }
+
+  _renderWeek(contentEl, allTasks, profiles, todayText) {
+    const start = startOfWeek(this.anchorDate);
     const end = addDays(start, 6);
     const startText = localDateString(start);
     const endText = localDateString(end);
-    const todayText = localDateString();
-
     const weekTasks = allTasks
       .filter((task) => task.date && task.date >= startText && task.date <= endText)
       .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
@@ -504,62 +580,14 @@ class TeamWeekView extends ItemView {
     const overdue = active.filter((task) => task.date && task.date < startText);
     const unscheduled = active.filter((task) => !task.date);
 
-    const header = makeEl("header", "team-week-header");
-    const titleBlock = makeEl("div", "team-week-title-block");
-    titleBlock.append(
-      makeEl("div", "team-week-kicker", "毕业设计 · 团队分工"),
-      makeEl("div", "team-week-subtitle", "按计划开始日排；点任务可打开，用两侧箭头切换周。")
-    );
-    header.appendChild(titleBlock);
-
-    const controls = makeEl("div", "team-week-controls");
-    const previous = makeEl("button", "team-week-nav", "‹");
-    previous.type = "button";
-    previous.setAttribute("aria-label", "上一周");
-    previous.title = "上一周";
-    previous.addEventListener("click", () => {
-      this.weekStart = addDays(this.weekStart, -7);
-      this.render();
-    });
-    const next = makeEl("button", "team-week-nav", "›");
-    next.type = "button";
-    next.setAttribute("aria-label", "下一周");
-    next.title = "下一周";
-    next.addEventListener("click", () => {
-      this.weekStart = addDays(this.weekStart, 7);
-      this.render();
-    });
-    const currentWeek = makeEl("button", "team-week-today", "回到本周");
-    currentWeek.type = "button";
-    const thisWeek = localDateString(startOfWeek(new Date()));
-    currentWeek.disabled = localDateString(start) === thisWeek;
-    currentWeek.addEventListener("click", () => {
-      this.weekStart = startOfWeek(new Date());
-      this.render();
-    });
-    const range = makeEl("span", "team-week-range", weekRangeLabel(start, end));
-    const addButton = makeEl("button", "team-week-add", "＋ 新任务");
-    addButton.type = "button";
-    addButton.addEventListener("click", () => this.plugin.openQuickTask());
-    controls.append(previous, range, next, currentWeek, addButton);
-    header.appendChild(controls);
-    contentEl.appendChild(header);
-
-    const summary = makeEl("div", "team-week-summary");
-    const stats = [
+    this._appendSummary(contentEl, [
       { label: "本周", count: weekTasks.length },
       { label: "待办", count: weekTasks.filter((task) => task.status === "open").length },
       { label: "进行中", count: weekTasks.filter((task) => task.status === "in-progress").length },
       { label: "已完成", count: weekTasks.filter((task) => task.done).length },
-    ];
-    if (overdue.length) stats.push({ label: "逾期未处理", count: overdue.length, warning: true });
-    if (unscheduled.length) stats.push({ label: "未排期", count: unscheduled.length, warning: true });
-    for (const stat of stats) {
-      const item = makeEl("span", "team-week-stat" + (stat.warning ? " is-warning" : ""));
-      item.append(makeEl("span", "team-week-stat-label", stat.label), makeEl("b", "", String(stat.count)));
-      summary.appendChild(item);
-    }
-    contentEl.appendChild(summary);
+      ...(overdue.length ? [{ label: "逾期未处理", count: overdue.length, warning: true }] : []),
+      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
+    ]);
 
     const gridWrap = makeEl("div", "team-week-grid-wrap");
     const grid = makeEl("div", "team-week-grid");
@@ -584,8 +612,10 @@ class TeamWeekView extends ItemView {
       const count = weekTasks.filter(
         (task) => primaryOwner(task) === profile.id && !task.done
       ).length;
-      const name = makeEl("span", "team-week-owner-name", profile.name);
-      member.append(makeEl("span", "team-week-owner-dot"), name);
+      member.append(
+        makeEl("span", "team-week-owner-dot"),
+        makeEl("span", "team-week-owner-name", profile.name)
+      );
       if (count) member.append(makeEl("span", "team-week-owner-count", String(count)));
       grid.appendChild(member);
 
@@ -600,7 +630,7 @@ class TeamWeekView extends ItemView {
           (task) => task.date === dayText && primaryOwner(task) === profile.id
         );
         for (const task of cellTasks) {
-          cell.appendChild(this._taskChip(task, profile.name));
+          cell.appendChild(this._taskChip(task, profile.name, profile.color));
         }
         grid.appendChild(cell);
       }
@@ -609,31 +639,250 @@ class TeamWeekView extends ItemView {
     contentEl.appendChild(gridWrap);
 
     if (weekTasks.length === 0) {
-      const empty = makeEl("div", "team-week-empty", "这一周还没有排期任务。写一条任务，或切换到别的周。");
-      contentEl.appendChild(empty);
+      contentEl.appendChild(
+        makeEl("div", "team-week-empty", "这一周还没有排期任务。写一条任务，或切换到别的周。")
+      );
+    }
+    this._appendExtras(contentEl, overdue, unscheduled);
+  }
+
+  _renderDay(contentEl, allTasks, profiles, todayText) {
+    const dayText = localDateString(this.anchorDate);
+    const dayTasks = allTasks
+      .filter((task) => task.date === dayText)
+      .sort((a, b) => a.title.localeCompare(b.title));
+    const active = allTasks.filter((task) => !task.done);
+    const overdue = active.filter((task) => task.date && task.date < dayText);
+    const unscheduled = active.filter((task) => !task.date);
+
+    this._appendSummary(contentEl, [
+      { label: dayText === todayText ? "今天" : "当天", count: dayTasks.length },
+      { label: "待办", count: dayTasks.filter((task) => task.status === "open").length },
+      { label: "进行中", count: dayTasks.filter((task) => task.status === "in-progress").length },
+      { label: "已完成", count: dayTasks.filter((task) => task.done).length },
+      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
+      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
+    ]);
+
+    const board = makeEl("div", "team-day-board");
+    for (const profile of profiles) {
+      const lane = makeEl("section", "team-day-lane");
+      lane.style.setProperty("--team-owner-color", profile.color);
+      const laneTasks = dayTasks.filter((task) => primaryOwner(task) === profile.id);
+      const laneHead = makeEl("div", "team-day-lane-head");
+      laneHead.append(
+        makeEl("span", "team-week-owner-dot"),
+        makeEl("span", "team-day-owner-name", profile.name)
+      );
+      const activeCount = laneTasks.filter((task) => !task.done).length;
+      if (activeCount) laneHead.appendChild(makeEl("span", "team-week-owner-count", String(activeCount)));
+      const laneBody = makeEl("div", "team-day-lane-body");
+      for (const task of laneTasks) {
+        laneBody.appendChild(this._taskChip(task, profile.name, profile.color));
+      }
+      if (!laneTasks.length) {
+        laneBody.appendChild(makeEl("div", "team-day-empty-slot", "这一天没有安排"));
+      }
+      lane.append(laneHead, laneBody);
+      board.appendChild(lane);
+    }
+    contentEl.appendChild(board);
+
+    if (dayTasks.length === 0) {
+      contentEl.appendChild(
+        makeEl("div", "team-week-empty", "这一天没有排期任务。点右上「＋ 新任务」记一条。")
+      );
+    }
+    this._appendExtras(contentEl, overdue, unscheduled);
+  }
+
+  _renderMonth(contentEl, allTasks, profiles, todayText) {
+    const year = this.anchorDate.getFullYear();
+    const month = this.anchorDate.getMonth();
+    const monthStart = new Date(year, month, 1);
+    const monthEnd = new Date(year, month + 1, 0);
+    const monthStartText = localDateString(monthStart);
+    const monthEndText = localDateString(monthEnd);
+    const monthTasks = allTasks
+      .filter((task) => task.date && task.date >= monthStartText && task.date <= monthEndText)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+    const active = allTasks.filter((task) => !task.done);
+    const overdue = active.filter((task) => task.date && task.date < monthStartText);
+    const unscheduled = active.filter((task) => !task.date);
+
+    this._appendSummary(contentEl, [
+      { label: "当月", count: monthTasks.length },
+      { label: "待办", count: monthTasks.filter((task) => task.status === "open").length },
+      { label: "进行中", count: monthTasks.filter((task) => task.status === "in-progress").length },
+      { label: "已完成", count: monthTasks.filter((task) => task.done).length },
+      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
+      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
+    ]);
+
+    const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+    const legend = makeEl("div", "team-month-legend");
+    for (const profile of profiles) {
+      const item = makeEl("span", "team-month-legend-item");
+      item.style.setProperty("--team-owner-color", profile.color);
+      const count = monthTasks.filter((task) => primaryOwner(task) === profile.id).length;
+      item.append(
+        makeEl("span", "team-week-owner-dot"),
+        makeEl("span", "", profile.name),
+        makeEl("b", "", String(count))
+      );
+      legend.appendChild(item);
+    }
+    contentEl.appendChild(legend);
+
+    const gridWrap = makeEl("div", "team-month-grid-wrap");
+    const grid = makeEl("div", "team-month-grid");
+    grid.setAttribute("role", "grid");
+    grid.setAttribute("aria-label", `${year}年${month + 1}月 团队月历`);
+    for (const weekday of WEEKDAY_NAMES) {
+      grid.appendChild(makeEl("div", "team-month-dow", weekday));
     }
 
-    const extras = makeEl("div", "team-week-extras");
-    const addExtraGroup = (label, items, tone) => {
-      if (!items.length) return;
-      const group = makeEl("div", "team-week-extra" + (tone ? " " + tone : ""));
-      group.append(makeEl("span", "team-week-extra-label", `${label} ${items.length}`));
-      for (const task of items) {
-        const link = makeEl("button", "team-week-extra-task", task.title);
-        link.type = "button";
-        link.title = `${task.title}\n${task.due ? `截止 ${task.due}` : task.scheduled ? `计划 ${task.scheduled}` : "未排期"}`;
-        link.addEventListener("click", () => this._openTask(task));
-        group.appendChild(link);
+    const gridStart = startOfWeek(monthStart);
+    const gridEnd = addDays(startOfWeek(monthEnd), 6);
+    for (let cursor = new Date(gridStart); cursor <= gridEnd; cursor = addDays(cursor, 1)) {
+      const dayText = localDateString(cursor);
+      const dayIndex = weekdayIndex(cursor);
+      const inMonth = cursor.getMonth() === month;
+      const cell = makeEl("div", "team-month-cell");
+      if (!inMonth) cell.classList.add("is-outside");
+      if (dayText === todayText) cell.classList.add("is-today");
+      if (dayIndex >= 5) cell.classList.add("is-weekend");
+
+      const dayButton = makeEl("button", "team-month-daynum", String(cursor.getDate()));
+      dayButton.type = "button";
+      dayButton.title = `查看 ${cursor.getFullYear()}年${cursor.getMonth() + 1}月${cursor.getDate()}日（${WEEKDAY_NAMES[dayIndex]}）`;
+      dayButton.setAttribute("aria-label", dayButton.title);
+      if (dayText === todayText) dayButton.append(makeEl("span", "team-month-today-tag", "今天"));
+      dayButton.addEventListener("click", () => {
+        this.anchorDate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        this._setViewMode("day");
+      });
+      cell.appendChild(dayButton);
+
+      const dayTasks = monthTasks.filter((task) => task.date === dayText);
+      if (dayTasks.length) {
+        const list = makeEl("div", "team-month-tasks");
+        for (const task of dayTasks.slice(0, 3)) {
+          const owner = profileById.get(primaryOwner(task)) || profiles[0];
+          const chip = this._taskChip(task, owner.name, owner.color);
+          chip.classList.add("team-month-task");
+          list.appendChild(chip);
+        }
+        if (dayTasks.length > 3) {
+          const more = makeEl("button", "team-month-more", `+${dayTasks.length - 3} 条`);
+          more.type = "button";
+          more.addEventListener("click", (event) => {
+            event.stopPropagation();
+            this.anchorDate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+            this._setViewMode("day");
+          });
+          list.appendChild(more);
+        }
+        cell.appendChild(list);
       }
-      extras.appendChild(group);
-    };
-    addExtraGroup("逾期待处理", overdue, "is-warning");
-    addExtraGroup("未排期", unscheduled, "is-muted");
-    if (extras.childElementCount) contentEl.appendChild(extras);
+      grid.appendChild(cell);
+    }
+    gridWrap.appendChild(grid);
+    contentEl.appendChild(gridWrap);
+
+    if (monthTasks.length === 0) {
+      contentEl.appendChild(
+        makeEl("div", "team-week-empty", "这个月还没有排期任务。用两侧箭头查看别的月份。")
+      );
+    }
+    this._appendExtras(contentEl, overdue, unscheduled);
+  }
+
+  async render() {
+    const contentEl = this.contentEl;
+    const previousScroll = contentEl.scrollTop;
+    contentEl.empty();
+    contentEl.scrollTop = 0;
+    contentEl.addClass("team-week-view");
+
+    const allTasks = this._readTasks();
+    const profiles = this._ownerProfiles(allTasks);
+    const today = new Date();
+    const todayText = localDateString(today);
+    const mode = this.viewMode;
+
+    let periodLabel;
+    let subtitle;
+    let previousLabel;
+    let nextLabel;
+    if (mode === "day") {
+      periodLabel = `${this.anchorDate.getFullYear()}年${this.anchorDate.getMonth() + 1}月${this.anchorDate.getDate()}日 · ${WEEKDAY_NAMES[weekdayIndex(this.anchorDate)]}`;
+      subtitle = "按负责人分栏看当天；点任务打开，用左右箭头切换日期。";
+      previousLabel = "前一天";
+      nextLabel = "后一天";
+    } else if (mode === "month") {
+      periodLabel = `${this.anchorDate.getFullYear()}年${this.anchorDate.getMonth() + 1}月`;
+      subtitle = "点日期数字进入当日视图；点任务直接打开，用左右箭头切换月份。";
+      previousLabel = "上一月";
+      nextLabel = "下一月";
+    } else {
+      periodLabel = weekRangeLabel(startOfWeek(this.anchorDate), addDays(startOfWeek(this.anchorDate), 6));
+      subtitle = "按计划开始日排；点任务可打开，用左右箭头切换周。";
+      previousLabel = "上一周";
+      nextLabel = "下一周";
+    }
+
+    const header = makeEl("header", "team-week-header");
+    const titleBlock = makeEl("div", "team-week-title-block");
+    titleBlock.append(
+      makeEl("div", "team-week-kicker", "毕业设计 · 团队分工"),
+      makeEl("div", "team-week-subtitle", subtitle)
+    );
+    header.appendChild(titleBlock);
+
+    const controls = makeEl("div", "team-week-controls");
+    const modes = makeEl("div", "team-week-modes");
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "日历视图");
+    for (const [value, text] of [["day", "日"], ["week", "周"], ["month", "月"]]) {
+      const button = makeEl("button", "team-view-mode", text);
+      button.type = "button";
+      button.classList.toggle("is-active", value === mode);
+      button.setAttribute("aria-pressed", String(value === mode));
+      button.title = `${text}视图`;
+      button.setAttribute("aria-label", `${text}视图`);
+      button.addEventListener("click", () => this._setViewMode(value));
+      modes.appendChild(button);
+    }
+
+    const previous = makeEl("button", "team-week-nav", "‹");
+    previous.type = "button";
+    previous.setAttribute("aria-label", previousLabel);
+    previous.title = previousLabel;
+    previous.addEventListener("click", () => this._shiftPeriod(-1));
+    const next = makeEl("button", "team-week-nav", "›");
+    next.type = "button";
+    next.setAttribute("aria-label", nextLabel);
+    next.title = nextLabel;
+    next.addEventListener("click", () => this._shiftPeriod(1));
+    const todayButton = makeEl("button", "team-week-today", "回到今天");
+    todayButton.type = "button";
+    todayButton.disabled = this._isCurrentPeriod(today);
+    todayButton.addEventListener("click", () => this._goToday());
+    const range = makeEl("span", "team-week-range", periodLabel);
+    const addButton = makeEl("button", "team-week-add", "＋ 新任务");
+    addButton.type = "button";
+    addButton.addEventListener("click", () => this.plugin.openQuickTask());
+    controls.append(modes, previous, range, next, todayButton, addButton);
+    header.appendChild(controls);
+    contentEl.appendChild(header);
+
+    if (mode === "day") this._renderDay(contentEl, allTasks, profiles, todayText);
+    else if (mode === "month") this._renderMonth(contentEl, allTasks, profiles, todayText);
+    else this._renderWeek(contentEl, allTasks, profiles, todayText);
 
     contentEl.scrollTop = previousScroll;
   }
-
 }
 
 class TeamHubHelper extends Plugin {

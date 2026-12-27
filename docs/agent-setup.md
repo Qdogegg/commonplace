@@ -8,7 +8,7 @@
 
 - 安装 Git for Windows（含 Git LFS），`git lfs install`；
 - clone `https://github.com/Qdogegg/commonplace.git` 并 `git lfs pull`；
-- 安装 Obsidian、四个固定版本插件和随仓库的团队界面助手，确认能打开任务看板/团队周计划。
+- 安装 Obsidian、四个固定版本插件和随仓库的团队界面助手，确认能打开任务看板/团队日历（日/周/月）。
 
 在 PowerShell 中先用下面命令确认基本环境：
 
@@ -107,7 +107,7 @@ python tools/validate_vault.py
 ## 7. 安装验收清单
 
 - [ ] `git lfs pull` 后 `literature/*/paper.pdf` 能打开；
-- [ ] Obsidian 能看到 Carrot Home、任务看板、团队周计划（按 tofu / qiuli / Q 三行的本周视图）；
+- [ ] Obsidian 能看到 Carrot Home、任务看板、团队日历，并能切换日 / 周 / 月视图；
 - [ ] `obsidian version` 可用（可选；不可用不影响直接读写文件）；
 - [ ] DSH 能选择本仓库为工作区，且只读检查回答引用了 `AGENTS.md` 规则；
 - [ ] 会话中能看到或加载 `.agents/skills`；没有时已复制到 `%USERPROFILE%\.dsh\skills\`；
@@ -121,7 +121,7 @@ python tools/validate_vault.py
 | 现象 | 处理 |
 | --- | --- |
 | PDF 打不开或只有几百字节 | `git lfs install`，然后 `git lfs pull` |
-| 插件/看板/团队周计划缺失 | 安装固定版本的四个第三方插件，并确认社区插件 `team-hub-helper` 已启用；不要升级 TaskNotes 到 5.x |
+| 插件/看板/团队日历缺失 | 安装固定版本的四个第三方插件，并确认社区插件 `team-hub-helper` 已启用；不要升级 TaskNotes 到 5.x |
 | `obsidian` 命令找不到 | 在 Obsidian 设置里启用 CLI 并注册，重开终端；或先跳过 CLI，让 DSH 直接读写文件 |
 | DSH 没发现 skills | 重开工作区；或执行上面第 4 步复制到用户级 skills 目录 |
 | DSH 没有显示 Obsidian 笔记卡 | 在插件页确认本地插件 `tools/dsh/obsidian-note` 已安装并启用，开新会话；路径必须是当前 vault 内相对路径的 `.md` 文件 |

@@ -231,7 +231,7 @@
         },
         {
           "kind": "leaf",
-          "title": "团队周计划",
+          "title": "团队日历",
           "leafView": {
             "viewType": "team-week-view",
             "hideHeader": true
@@ -244,7 +244,7 @@
           "fx": 0,
           "fw": 1,
           "fy": 627,
-          "fh": 440
+          "fh": 520
         }
       ],
       "fitToPage": false
