@@ -12,7 +12,8 @@ This is a human-in-the-loop graduate research repository. The repository is the 
 - **Personal areas are owned by their member.** `people/tofu/`, `people/qiuli/`, and `people/q/` belong to those members; other agents may read them but must not rewrite them unless the user explicitly asks. Personal ≠ private: this repository is public; never put secrets there. Imported notes use `owner` equal to the folder name and `state` rather than `status`.
 - **The project note `projects/thesis/README.md` is the only project.** Preserve `title`, `carrotProject`, and any TaskNotes-managed fields. The homepage now uses the team-owned `team-week-view` (from `tasks/`), not Carrot Gantt; do not reintroduce project selectors or multi-project Gantt UI.
 - **Do not commit secrets or personal/sensitive data.** No API keys, passwords, `.env`, Zotero databases, or restricted datasets. If a secret reaches Git history, treat it as compromised and rotate it.
-- **Git:** work on a branch such as `ai/<topic>` or an isolated worktree; never force-push `main`. Human reviews `git diff` before merge. Keep unrelated user edits untouched.
+- **Git:** work directly on local `main` tracking `origin/main`. Unless the user explicitly requests another workflow, do not create branches, worktrees, or PRs. Run `git pull --ff-only origin main` before editing. Review the diff, validate, commit only the requested files, and push directly to `origin/main`. Preserve unrelated edits. If synchronization would overwrite work or requires resolving a conflict, stop and report it. Never force-push.
+- **Images:** when adding images to notes, copy the original files into the vault (for example, `people/tofu/assets/`), embed them with relative Markdown paths, and include the images in the same commit as the note. Follow `.gitattributes` for Git LFS. Verify that the actual images can be downloaded from the remote and match the originals before reporting success.
 - **Ask before destructive operations** or when two notes make contradictory claims you cannot resolve from the evidence.
 
 ## Writing conventions
@@ -32,4 +33,4 @@ This is a human-in-the-loop graduate research repository. The repository is the 
 3. Related project README or index is updated when a major question, decision, or artifact changes.
 4. Any LaTeX change is compiled with `tools/tex/build-thesis.cmd`; code is checked with its build/test command. Record unverified items explicitly.
 5. The human reviewer can understand the change from the Git diff and commit message.
-6. Run `python tools/validate_vault.py`; it must report `0 error(s)` before opening or merging a PR.
+6. Run `python tools/validate_vault.py` and require `0 error(s)` before pushing. Verify the commit reached the remote branch.
