@@ -1,8 +1,8 @@
 {
   "version": 2,
   "enabled": true,
-  "notesEnabled": false,
-  "focusEnabled": false,
+  "notesEnabled": true,
+  "focusEnabled": true,
   "notesCollapsed": false,
   "focusCollapsed": false,
   "notes": [],
