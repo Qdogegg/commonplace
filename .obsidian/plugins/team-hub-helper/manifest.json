@@ -1,9 +1,9 @@
 {
   "id": "team-hub-helper",
   "name": "团队界面助手",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
-  "description": "把 Carrot Home 的“账号”统一成“负责人”，并在状态栏显示更完整的自动同步状态。",
+  "description": "极简快速新建任务；把 Carrot Home 的“账号”统一成“负责人”；状态栏显示更完整的自动同步状态。",
   "author": "Q",
   "isDesktopOnly": true
 }

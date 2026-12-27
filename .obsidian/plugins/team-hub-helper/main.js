@@ -1,6 +1,6 @@
 "use strict";
 
-const { Plugin } = require("obsidian");
+const { Modal, Notice, Plugin } = require("obsidian");
 const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -22,6 +22,8 @@ const OPERATION_LABELS = {
   4: "获取远程中",
   5: "切换分支中",
 };
+const OWNER_STORAGE_KEY = "team-hub-helper:last-owner";
+const PRIORITY_LABELS = { none: "无", low: "低", normal: "普通", high: "高" };
 
 function replaceAccountTerms(value) {
   if (!value || !value.includes("账号")) return value;
@@ -65,6 +67,248 @@ function formatClock(timestamp) {
   return `${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())} ${clock}`;
 }
 
+function localDateString(date = new Date()) {
+  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+}
+
+function makeEl(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+class QuickTaskModal extends Modal {
+  constructor(app, plugin) {
+    super(app);
+    this.plugin = plugin;
+    this.owner = "";
+    this.ownerButtons = new Map();
+    this.saving = false;
+  }
+
+  onOpen() {
+    this.modalEl.addClass("team-quick-task-modal");
+    this.titleEl.setText("快速新建任务");
+    this.contentEl.empty();
+    this.contentEl.addClass("team-quick-task-content");
+
+    const taskNotes = this.app.plugins.plugins["tasknotes"];
+    const homeAccounts = this.app.plugins.plugins["carrot-home"]?.settings?.contentAccounts;
+    const owners = Array.isArray(homeAccounts) && homeAccounts.length
+      ? homeAccounts.map((account) => ({ id: String(account.id), name: String(account.name || account.id) }))
+      : [
+          { id: "tofu", name: "tofu" },
+          { id: "qiuli", name: "qiuli" },
+          { id: "Q", name: "Q" },
+        ];
+    const rememberedOwner = window.localStorage.getItem(OWNER_STORAGE_KEY) || "";
+    this.owner = owners.some((account) => account.id === rememberedOwner) ? rememberedOwner : "";
+
+    this.contentEl.appendChild(
+      makeEl("p", "team-quick-hint", "只需要写标题、选负责人；其余沿用默认。Enter 创建，Esc 取消。")
+    );
+
+    const form = makeEl("form", "team-quick-form");
+    this.contentEl.appendChild(form);
+
+    const titleField = makeEl("div", "team-quick-field");
+    const titleLabel = makeEl("label", "team-quick-label", "任务是什么？");
+    titleLabel.htmlFor = "team-quick-title-input";
+    this.titleInput = makeEl("input", "team-quick-title-input");
+    this.titleInput.id = "team-quick-title-input";
+    this.titleInput.type = "text";
+    this.titleInput.autocomplete = "off";
+    this.titleInput.placeholder = "例如：画张拉整体示意图并核对尺寸";
+    titleField.append(titleLabel, this.titleInput);
+    form.appendChild(titleField);
+
+    const ownerField = makeEl("div", "team-quick-field");
+    const ownerLabel = makeEl("div", "team-quick-label", "负责人");
+    ownerLabel.appendChild(makeEl("span", "team-quick-note", "点选一次，之后记住上次选择"));
+    const ownerChoices = makeEl("div", "team-quick-owner-choices");
+    ownerChoices.setAttribute("role", "group");
+    ownerChoices.setAttribute("aria-label", "负责人");
+    for (const account of owners) {
+      const button = makeEl("button", "team-quick-owner", account.name);
+      button.type = "button";
+      button.dataset.owner = account.id;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => this._selectOwner(account.id));
+      this.ownerButtons.set(account.id, button);
+      ownerChoices.appendChild(button);
+    }
+    ownerField.append(ownerLabel, ownerChoices);
+    form.appendChild(ownerField);
+
+    const dateField = makeEl("div", "team-quick-field");
+    const dateLabel = makeEl("label", "team-quick-label", "计划开始");
+    dateLabel.htmlFor = "team-quick-schedule-input";
+    this.scheduleInput = makeEl("input", "team-quick-date");
+    this.scheduleInput.id = "team-quick-schedule-input";
+    this.scheduleInput.type = "date";
+    this.scheduleInput.value = localDateString();
+    dateField.append(dateLabel, this.scheduleInput);
+    form.appendChild(dateField);
+
+    const defaults = makeEl("div", "team-quick-defaults");
+    defaults.append(
+      makeEl("span", "team-quick-defaults-label", "自动带上"),
+      makeEl("span", "team-quick-chip", "项目：毕业设计"),
+      makeEl("span", "team-quick-chip", "状态：待办"),
+      makeEl("span", "team-quick-chip", "标签：task"),
+      makeEl("span", "team-quick-chip", "正文模板")
+    );
+    form.appendChild(defaults);
+
+    const more = makeEl("details", "team-quick-more");
+    more.appendChild(makeEl("summary", "", "更多选项：截止日期 / 优先级"));
+    const moreBody = makeEl("div", "team-quick-more-body");
+    const dueField = makeEl("div", "team-quick-field");
+    const dueLabel = makeEl("label", "team-quick-label", "截止日期（可选）");
+    dueLabel.htmlFor = "team-quick-due-input";
+    this.dueInput = makeEl("input", "team-quick-date");
+    this.dueInput.id = "team-quick-due-input";
+    this.dueInput.type = "date";
+    dueField.append(dueLabel, this.dueInput);
+    const priorityField = makeEl("div", "team-quick-field");
+    const priorityLabel = makeEl("label", "team-quick-label", "优先级");
+    priorityLabel.htmlFor = "team-quick-priority-select";
+    this.prioritySelect = makeEl("select", "team-quick-priority");
+    this.prioritySelect.id = "team-quick-priority-select";
+    const configuredPriorities = taskNotes?.settings?.customPriorities;
+    const priorities = Array.isArray(configuredPriorities) && configuredPriorities.length
+      ? configuredPriorities
+      : [
+          { value: "none", label: "无" },
+          { value: "low", label: "低" },
+          { value: "normal", label: "普通" },
+          { value: "high", label: "高" },
+        ];
+    for (const priority of priorities) {
+      const option = makeEl("option", "", PRIORITY_LABELS[priority.value] || priority.label || priority.value);
+      option.value = priority.value;
+      this.prioritySelect.appendChild(option);
+    }
+    this.prioritySelect.value = taskNotes?.settings?.defaultTaskPriority || "normal";
+    if (!this.prioritySelect.value) this.prioritySelect.value = "normal";
+    priorityField.append(priorityLabel, this.prioritySelect);
+    moreBody.append(dueField, priorityField);
+    more.appendChild(moreBody);
+    form.appendChild(more);
+
+    const actions = makeEl("div", "team-quick-actions");
+    this.errorEl = makeEl("div", "team-quick-error");
+    this.errorEl.setAttribute("role", "alert");
+    this.submitButton = makeEl("button", "mod-cta team-quick-submit", "创建任务");
+    this.submitButton.type = "submit";
+    const cancelButton = makeEl("button", "team-quick-cancel", "取消");
+    cancelButton.type = "button";
+    cancelButton.addEventListener("click", () => this.close());
+    actions.append(this.errorEl, this.submitButton, cancelButton);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      this._submit();
+    });
+    this.titleInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        this._submit();
+      }
+    });
+
+    this._syncOwnerButtons();
+    window.setTimeout(() => this.titleInput?.focus(), 40);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+
+  _selectOwner(ownerId) {
+    this.owner = ownerId;
+    this._setError("");
+    this._syncOwnerButtons();
+  }
+
+  _syncOwnerButtons() {
+    for (const [ownerId, button] of this.ownerButtons) {
+      const selected = ownerId === this.owner;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+  }
+
+  _setError(message) {
+    if (this.errorEl) this.errorEl.textContent = message;
+  }
+
+  async _submit() {
+    if (this.saving) return;
+    const title = this.titleInput.value.trim();
+    if (!title) {
+      this._setError("先写一句话说明要做什么。");
+      this.titleInput.focus();
+      return;
+    }
+    if (!this.owner) {
+      this._setError("请选择负责人。");
+      this.ownerButtons.values().next().value?.focus();
+      return;
+    }
+    const taskNotes = this.app.plugins.plugins["tasknotes"];
+    const service = taskNotes?.taskService;
+    if (!service?.createTask) {
+      this._setError("TaskNotes 还没有准备好，请稍后再试。");
+      return;
+    }
+
+    const ownerField = taskNotes.settings?.userFields?.find((field) => field.id === "owner");
+    const ownerKey = ownerField?.key || "content_accounts";
+    const payload = {
+      title,
+      scheduled: this.scheduleInput.value || undefined,
+      priority: this.prioritySelect.value,
+      customFrontmatter: { [ownerKey]: [this.owner] },
+      creationContext: "team-hub-helper-quick-create",
+    };
+    if (this.dueInput?.value) payload.due = this.dueInput.value;
+
+    this.saving = true;
+    this._setError("");
+    this.submitButton.disabled = true;
+    this.submitButton.textContent = "正在创建…";
+    try {
+      const result = await service.createTask(payload, { applyDefaults: true });
+      window.localStorage.setItem(OWNER_STORAGE_KEY, this.owner);
+      taskNotes.taskRepository?.invalidate?.(result?.file ?? null, null, "team-hub-helper-create");
+      this.app.workspace.trigger("tasknotes:refresh-views");
+      this._refreshHomeCards();
+      window.setTimeout(() => this._refreshHomeCards(), 300);
+      new Notice(`已创建任务：${title}`);
+      this.close();
+    } catch (error) {
+      console.error("[team-hub-helper] quick task creation failed:", error);
+      this.saving = false;
+      this.submitButton.disabled = false;
+      this.submitButton.textContent = "创建任务";
+      this._setError("创建失败：" + String(error?.message || error));
+    }
+  }
+
+  _refreshHomeCards() {
+    for (const leaf of this.app.workspace.getLeavesOfType("carrot-home-view")) {
+      try {
+        leaf.view?.refreshCards?.(["tasks", "schedule"]);
+      } catch (error) {
+        console.error("[team-hub-helper] failed to refresh Carrot Home cards:", error);
+      }
+    }
+  }
+}
+
 class TeamHubHelper extends Plugin {
   async onload() {
     this._observer = null;
@@ -102,6 +346,29 @@ class TeamHubHelper extends Plugin {
     this.registerInterval(window.setInterval(() => this.refresh(), 5000));
 
     this.localizeAll();
+    this.addCommand({
+      id: "quick-create-task",
+      name: "快速新建任务",
+      callback: () => this.openQuickTask(),
+    });
+
+    this._quickCreateClick = (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const boardTrigger = target.closest(".hearth-task-add, .hearth-kanban-column-create");
+      const emptyTrigger =
+        target.closest(".chw-empty-actions") &&
+        target.tagName === "BUTTON" &&
+        (target.textContent || "").includes("新建");
+      if (!boardTrigger && !emptyTrigger) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      this.openQuickTask();
+    };
+    document.addEventListener("click", this._quickCreateClick, true);
+    this.register(() => document.removeEventListener("click", this._quickCreateClick, true));
+
     this.app.workspace.onLayoutReady(() => {
       this.localizeAll();
       this.refresh();
@@ -113,6 +380,14 @@ class TeamHubHelper extends Plugin {
     if (this._refreshTimer !== null) clearTimeout(this._refreshTimer);
     if (this.statusEl) this.statusEl.remove();
     document.body.classList.remove("team-hub-ui-ready");
+  }
+
+  openQuickTask() {
+    if (!this.app.plugins.plugins["tasknotes"]?.taskService?.createTask) {
+      new Notice("TaskNotes 还没有准备好，请稍后再试。");
+      return;
+    }
+    new QuickTaskModal(this.app, this).open();
   }
 
   localizeAll() {

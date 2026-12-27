@@ -85,11 +85,11 @@
 
 ## 任务看板与项目甘特图
 
-- 任务：用 Carrot Home 的“任务看板”新建、拖拽、排期、完成；每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
-- 新任务默认：计划开始预填今天，正文自动套用 [`_meta/templates/task.md`](_meta/templates/task.md)（「完成标准 / 产出与证据 / 阻塞与下一步」）。从 TaskNotes 完整新建窗口创建时默认关联 `projects/thesis/README`；Carrot Home 的快速弹窗目前不读取这个默认项目，需要时在弹窗里勾选。
+- 任务：主页顶部的「快速建任务」，以及任务看板里的「＋」和空状态「在当前范围新建」，都会打开同一个极简弹窗：写标题 → 点负责人（tofu / qiuli / Q）→「创建任务」。默认计划今天并自动关联「毕业设计」项目；「更多选项」里可改截止日期和优先级。每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
+- 新任务默认：计划开始预填今天，正文自动套用 [`_meta/templates/task.md`](_meta/templates/task.md)（「完成标准 / 产出与证据 / 阻塞与下一步」），项目默认指向 `projects/thesis/README`，状态待办、标签 task。可在看板里继续拖拽、排期、完成。
 - 项目：`projects/thesis/README.md` 已设置 `title: 毕业设计`、`carrotProject: true`，并注册到 Carrot Gantt（配置保存在 `.obsidian/plugins/carrot-gantt/data.json`）。
 - 排期：在 Carrot Gantt 的项目行点击“+ 任务”可直接新建并自动关联项目；也可在 TaskNotes 中把任务的 `projects` 指向该项目笔记。
-- 分工：在 Carrot Home 的“＋”新建窗口中，把「负责人归属」选为「指定负责人」，再从「负责人」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「负责人」筛选。一个任务只设一个主负责人。审阅路由、自动校验和 Git 版本记录分别由 CODEOWNERS、GitHub Actions 和 Obsidian Git 处理。
+- 分工：在极简弹窗的「负责人」按钮里点 **tofu / qiuli / Q** 中的一位（会记住上次选择，底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段。所有入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「负责人」筛选。一个任务只设一个主负责人。审阅路由、自动校验和 Git 版本记录分别由 CODEOWNERS、GitHub Actions 和 Obsidian Git 处理。
 - 新增项目：在 Carrot Gantt 顶部“+ 项目 → 新建项目”或“添加已有项目”完成。
 
 ## 团队主页

@@ -282,9 +282,9 @@
   "homeToolbarActions": [
     {
       "id": "tasknotes-create",
-      "label": "新建任务",
+      "label": "快速建任务",
       "icon": "plus",
-      "commandId": "tasknotes:create-new-task",
+      "commandId": "team-hub-helper:quick-create-task",
       "enabled": true
     }
   ],
