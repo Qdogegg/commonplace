@@ -11,6 +11,9 @@
 .obsidian/plugins/*/main.js
 .obsidian/plugins/*/styles.css
 .obsidian/plugins/*/obsidian_askpass.sh
+# team-hub-helper is team-owned source (not a downloaded third-party binary), so
+# its UI code is versioned with the vault. Keep this negation after the ignores.
+!.obsidian/plugins/team-hub-helper/main.js
 
 # --- OS / editor -------------------------------------------------------------
 .DS_Store

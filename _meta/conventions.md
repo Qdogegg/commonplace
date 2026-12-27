@@ -21,7 +21,7 @@
 | 原始数据、大图、模型权重 | 外部存储，不在 Git | 只写清单：`projects/thesis/data/README.md` |
 | 外部论文 PDF | PDF 阅读件 | `literature/<citekey>/paper.pdf`，走 Git LFS |
 
-统一使用 UTF-8 和 LF 换行。日期统一 `YYYY-MM-DD`。目录和手写文件名建议小写 ASCII 短横线（`zhang2025-catalyst.md`），中文标题放正文标题和 `aliases`。不要把表格或公式保存成截图。
+统一使用 UTF-8 和 LF 换行。日期统一 `YYYY-MM-DD`。目录和普通手写文件名建议小写 ASCII 短横线（`zhang2025-catalyst.md`），中文标题放正文标题和 `aliases`。**论文卡片是例外**：`citekey` 目录保持 ASCII，卡片文件名直接用其 `title` 的中文译名（`<中文题名>.md`，Obsidian 文件列表一眼可辨）；英文原题保存在 `original_title`。不要把表格或公式保存成截图。
 
 正文链接使用**标准相对 Markdown 链接**，不要用 `[[双链]]`。TaskNotes 自己写入项目字段的链接由插件管理，不受此条影响。附件默认放 `_assets/`；论文 PDF 和其卡片放同一个 `<citekey>/` 目录。
 
@@ -63,13 +63,13 @@
 
 **例外：** `tasks/` 中的任务文件由 TaskNotes 管理，使用它的字段（`title`、`status`、`priority`、`due`、`scheduled`、`tags`、`dateCreated` 等），不要套用上面的手写笔记字段。看板和插件可能写入额外字段，保留即可。普通笔记的 `state` 不会出现在任务看板中。
 
-任务负责人使用 TaskNotes 自定义字段「负责人」，其底层键是 `content_accounts`（列表）；Carrot Home 的「账号」选择器读写同一个字段。当前成员 ID 只有 `tofu`、`qiuli`、`Q`，每个任务通常只放一个主负责人。它和手写笔记的 `owner` 不是同一个字段；不要给任务手写 `owner` 或旧的 `[姓名]` 标题前缀。
+任务负责人使用 TaskNotes 自定义字段「负责人」，其底层键是 `content_accounts`（列表）；Carrot Home 的「负责人」选择器读写同一个字段（团队界面助手插件把 Carrot Home 界面里的“账号”统一显示为“负责人”）。当前成员 ID 只有 `tofu`、`qiuli`、`Q`，每个任务通常只放一个主负责人。它和手写笔记的 `owner` 不是同一个字段；不要给任务手写 `owner` 或旧的 `[姓名]` 标题前缀。
 
 ## 4. 论文卡片
 
-每篇论文一个目录：`literature/<citekey>/<citekey>.md` 和 `paper.pdf`（若可得）。citekey 固定不变，同时写进论文卡片和 Zotero。卡片应包含：一句话贡献、研究问题、方法、关键证据及页码/图号、局限、与我们项目的可检验联系、下一步。
+每篇论文一个目录：`literature/<citekey>/<中文题名>.md` 和 `paper.pdf`（若可得）。citekey 固定不变，同时写进论文卡片和 Zotero；Markdown 文件名与卡片 `title` 保持一致。卡片应包含：一句话贡献、研究问题、方法、关键证据及页码/图号、局限、与我们项目的可检验联系、下一步。
 
-论文卡片的显示标题 `title` 和正文 H1 使用题目的中文译名（为非官方译名，仅便于快速识别）；英文原题保存在 `original_title`、正文「英文原题」行和 `references.bib`。目录名、卡片文件名和 citekey 保持 ASCII 不变，以免破坏引用和链接。
+论文卡片的显示标题 `title` 和正文 H1 使用题目的中文译名（为非官方译名，仅便于快速识别）；英文原题保存在 `original_title`、正文「英文原题」行和 `references.bib`。目录名和 citekey 保持 ASCII 不变，以免破坏引用和链接；卡片 Markdown 文件名等于 `title`。
 
 **PDF 是证据归档，Markdown 卡片是 AI 默认读取的知识接口。** AI 需要核实时再读取 PDF 指定页；不得只凭摘要或模型记忆补文献详情。
 

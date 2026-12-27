@@ -1,6 +1,6 @@
 # 插件与版本记录
 
-插件属于工具，不是知识事实源。插件二进制放在 `.obsidian/plugins/`，不纳入 Git；此文件记录可复现的版本。新成员可按下面版本手动安装，再启用对应社区插件。
+插件属于工具，不是知识事实源。第三方插件二进制放在 `.obsidian/plugins/`，不纳入 Git；此文件记录可复现的版本，新成员可按下面版本手动安装，再启用对应社区插件。团队自写的 `team-hub-helper` 源码（`.obsidian/plugins/team-hub-helper/`）例外，随仓库跟踪并自动启用。
 
 | 插件 | 固定版本 | 用途 | 来源 |
 | --- | --- | --- | --- |
@@ -8,6 +8,7 @@
 | TaskNotes | **4.13.1（固定）** | 任务 Markdown + YAML 数据源；看板、日历、番茄钟 | https://github.com/callumalpass/tasknotes/releases/tag/4.13.1 |
 | Carrot Gantt | 1.2.6 | 读取 TaskNotes 任务与项目笔记，显示项目甘特图/排期 | https://github.com/carrot-tree/carrot-gantt/releases/tag/1.2.6 |
 | Git | 2.45.0 | 在 Obsidian 内提交与同步 Git（配置好远端后使用） | https://github.com/Vinzent03/obsidian-git/releases/tag/2.45.0 |
+| 团队界面助手 | 0.1.0（自写，随仓库） | 统一 Carrot Home 的「负责人」文案；渲染更完整的自动同步状态 | `.obsidian/plugins/team-hub-helper/` |
 
 **兼容性注意：**
 
@@ -48,7 +49,9 @@
 ## 自动同步与团队首页配置
 
 - `.obsidian/plugins/obsidian-git/data.json` 已启用自动同步：启动时 pull、每 10 分钟 pull、每 15 分钟 commit-and-sync 当前分支（`autoSaveInterval: 15`, `autoPullInterval: 10`, `autoPullOnBoot: true`）。它随仓库分享给所有成员。
-- 状态栏可读性：`.obsidian/snippets/team-sync-badge.css` 把 Obsidian Git 的分支与同步状态做成两个彩色小标签；`.obsidian/appearance.json` 已启用该 snippet，`obsidian-git/data.json` 的 `changedFilesInStatusBar: true` 提供 `N 项变更` 计数。`N = 0` 表示工作区干净；`N > 0` 表示等待下一轮自动同步。
+- 状态栏可读性：`.obsidian/snippets/team-sync-badge.css` 把原生的分支标签做成紫色胶囊；团队自写插件 `team-hub-helper` 在状态栏渲染动态同步标签。干净时显示「自动同步 · 已同步 HH:mm · 0 项变更」，有改动时显示「N 项变更 · 待同步」，同步中显示拉取/提交/推送，离线/网络失败变红显示「同步失败（离线）」，暂停显示灰色「已暂停」；悬停看上次同步时间和 10/15 分钟自动同步策略。`.obsidian/appearance.json` 已启用 snippet，`community-plugins.json` 已启用 helper。原生同步项在插件加载后被替换，原生分支标签仍可点击切换分支。
+- 任务创建默认值保存在 `.obsidian/plugins/tasknotes/data.json` 的 `taskCreationDefaults`：计划开始为今天、正文模板为 `_meta/templates/task.md`、默认项目为 `[[projects/thesis/README]]`（TaskNotes 完整新建窗口生效）。模板含「完成标准 / 产出与证据 / 阻塞与下一步」三段。
+- 术语统一：`team-hub-helper` 只在 Carrot Home 视图及其弹窗内把可见的「账号」替换成「负责人」（含「账号归属」「指定账号」「账号：全部」等）；底层字段仍是 `content_accounts`，不改数据。TaskNotes 原本就叫「负责人」。
 - 因为自动 push 不能同时强制 PR 审批，`main` 的分支保护只保留禁止强推和删除；`.github/CODEOWNERS` 仍在手动 PR 时自动请求审阅，GitHub Actions 仍在每次 push/PR 时做自动校验。
 - `.obsidian/plugins/carrot-home/data.json` 是团队主页布局；`.obsidian/plugins/carrot-home/top-area.json` 刻意跟踪，禁用便签和番茄钟以保留科研团队导航、任务看板和甘特图。不要用旧版默认设置覆盖。
 

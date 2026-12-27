@@ -101,7 +101,7 @@
   "taskCreationDefaults": {
     "defaultContexts": "",
     "defaultTags": "",
-    "defaultProjects": "",
+    "defaultProjects": "[[projects/thesis/README]]",
     "useParentNoteForTaskCreation": false,
     "useParentNoteAsProject": false,
     "useParentHeaderAsProject": false,
@@ -112,8 +112,8 @@
     "defaultDueTime": "none",
     "defaultScheduledDate": "today",
     "defaultScheduledTime": "none",
-    "bodyTemplate": "",
-    "useBodyTemplate": false,
+    "bodyTemplate": "_meta/templates/task.md",
+    "useBodyTemplate": true,
     "occurrenceBodyTemplate": "",
     "useOccurrenceBodyTemplate": false,
     "defaultReminders": []

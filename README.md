@@ -66,7 +66,7 @@
 
 1. 个人草稿写在自己的 `people/<成员>/`；团队共享的论文卡片、想法、实验或公式用 Obsidian 的“模板：插入模板”新建（模板位于 `_meta/templates/`）。
 2. 在 Carrot Home 的任务看板分配并推进任务；在项目甘特图中给任务排期、关联到项目。每完成一项，把结论写回对应笔记或实验记录。
-3. 每篇外部论文：Zotero 阅读 → 在 `literature/<citekey>/` 保存 PDF 与同名 Markdown 卡片 → 把 citekey 写入 `references.bib`。
+3. 每篇外部论文：Zotero 阅读 → 在 `literature/<citekey>/` 保存 PDF 与以中文题名命名的 Markdown 卡片 → 把 citekey 写入 `references.bib`。
 4. 日常在 `main` 上工作：Obsidian Git 每 10 分钟自动拉取、每 15 分钟自动提交并推送当前分支。重要的共享内容仍可手动用短分支开 PR（CODEOWNERS 会自动请求审阅）；AI 的改动走独立分支，合入前不要标 `verified`。
 5. 每次提交小步、信息具体；每次论文投稿或重要汇报打标签，如 `submission-2026-12-24`。
 6. 编译论文：在仓库根目录运行 `.\tools\tex\build-thesis.cmd`（加 `-Open` 可打开生成的 PDF）。
@@ -86,9 +86,10 @@
 ## 任务看板与项目甘特图
 
 - 任务：用 Carrot Home 的“任务看板”新建、拖拽、排期、完成；每个任务是一篇 `tasks/*.md`，带 TaskNotes 的 YAML frontmatter。
+- 新任务默认：计划开始预填今天，正文自动套用 [`_meta/templates/task.md`](_meta/templates/task.md)（「完成标准 / 产出与证据 / 阻塞与下一步」）。从 TaskNotes 完整新建窗口创建时默认关联 `projects/thesis/README`；Carrot Home 的快速弹窗目前不读取这个默认项目，需要时在弹窗里勾选。
 - 项目：`projects/thesis/README.md` 已设置 `title: 毕业设计`、`carrotProject: true`，并注册到 Carrot Gantt（配置保存在 `.obsidian/plugins/carrot-gantt/data.json`）。
 - 排期：在 Carrot Gantt 的项目行点击“+ 任务”可直接新建并自动关联项目；也可在 TaskNotes 中把任务的 `projects` 指向该项目笔记。
-- 分工：在 Carrot Home 的“＋”新建窗口中，把「账号归属」选为「指定账号」，再从「账号」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「账号」筛选。一个任务只设一个主负责人。审阅路由、自动校验和 Git 版本记录分别由 CODEOWNERS、GitHub Actions 和 Obsidian Git 处理。
+- 分工：在 Carrot Home 的“＋”新建窗口中，把「负责人归属」选为「指定负责人」，再从「负责人」勾选 **tofu / qiuli / Q** 中的一位（底层写入 `content_accounts: [tofu]` 等）；也可以使用 TaskNotes 完整新建窗口的「负责人」字段，填 `tofu` / `qiuli` / `Q`。两个入口读写同一个 `content_accounts` 字段；看板卡片会显示负责人，并可用「负责人」筛选。一个任务只设一个主负责人。审阅路由、自动校验和 Git 版本记录分别由 CODEOWNERS、GitHub Actions 和 Obsidian Git 处理。
 - 新增项目：在 Carrot Gantt 顶部“+ 项目 → 新建项目”或“添加已有项目”完成。
 
 ## 团队主页
@@ -96,7 +97,7 @@
 - Carrot Home 首页标题为「毕业设计 · 团队工作台」，顶部进入 **成员工作区（tofu / qiuli / Q）** 和 **公共区**（公共区入口、项目总览、文献库、团队手册、Agent 手册）。每张卡片先打开 `导航/` 中同名的短入口页，再由入口页链接到对应的 README/手册，避免点开后只看到一个笼统的 `README` 标签。
 - 主页只保留真正常用的三块：成员与公共区导航、任务看板、项目甘特图；时钟、通用日历、书签、最近笔记以及顶部便签/番茄钟已从首页移除（仍可分别从 Obsidian/TaskNotes 调用）。
 - 主页配置随仓库同步：`.obsidian/plugins/carrot-home/data.json` 保存卡片和布局，`.obsidian/plugins/carrot-home/top-area.json` 保存精简后的顶部状态。不要用旧版默认设置覆盖它们。
-- 窗口右下角的状态栏有两个明显小标签：紫色「分支 main」和青色「N 项变更 自动同步」；`N = 0` 表示工作区已全部提交，`N > 0` 表示这些改动会在下一次自动同步时提交。标签由 `.obsidian/snippets/team-sync-badge.css` 提供，并在 `.obsidian/appearance.json` 中启用。
+- 窗口右下角的状态栏有两个明显小标签：紫色「分支 main」和动态同步状态（如「自动同步 · 已同步 10:15 · 0 项变更」「自动同步 · 3 项变更 · 待同步」）。同步中会显示「拉取中/提交中/推送中」，网络失败进入离线模式时变红并显示「同步失败（离线）」，暂停时显示「已暂停」。同步状态由团队自写的 [`team-hub-helper`](.obsidian/plugins/team-hub-helper/main.js) 渲染，样式来自 `.obsidian/snippets/team-sync-badge.css`。
 
 ## 团队协作自动化
 

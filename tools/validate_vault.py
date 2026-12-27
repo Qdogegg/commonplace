@@ -132,12 +132,12 @@ def check_frontmatter(path: Path, text: str, raw: str, body: str) -> None:
 
     if len(parts) >= 3 and parts[0] == "literature":
         citekey = parts[1]
-        if parts[2] != f"{citekey}.md":
-            fail(path, f"paper card must be named {citekey}.md")
         if fm.get("type") != "paper":
             fail(path, "literature card must have type: paper")
         if fm.get("citekey") != citekey:
             fail(path, f"citekey must equal folder name {citekey!r}")
+        if path.name != f"{fm.get('title', '')}.md":
+            fail(path, "paper card filename must match its title (中文题名.md) while the folder keeps the citekey")
         pdf = path.parent / "paper.pdf"
         if not pdf.exists():
             fail(path, "paper card has no paper.pdf in its folder")

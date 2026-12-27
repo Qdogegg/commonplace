@@ -1,8 +1,9 @@
 /*
- * 团队同步徽标：让 Obsidian Git 的状态栏从两个灰色小图标变成可读的小标签。
- * - 分支：紫色「分支 main」标签，点击仍可切换分支。
- * - 状态：青色「自动同步」标签，并显示「N 项变更」；0 表示工作区已全部提交。
- * 仅作用于 Obsidian Git 的两个状态栏项，不改变编辑器或其他插件。
+ * 团队同步徽标：让 Obsidian Git 的状态栏从灰色小图标变成可读的小标签。
+ * - 分支：紫色「分支 main」标签，点击仍可切换分支（Obsidian Git 原生状态栏项）。
+ * - 状态：由团队插件 team-hub-helper 渲染，显示已同步/待同步/同步中/离线和最近同步时间；
+ *   带 N 项变更计数，0 表示工作区已全部提交。插件未加载时退回原生 Obsidian Git 状态栏标签。
+ * 不改变编辑器或其他插件。
  */
 
 .status-bar-item.plugin-obsidian-git.mod-clickable {
@@ -67,4 +68,78 @@
   content: " 项变更";
   font-weight: 500;
   opacity: 0.85;
+}
+
+/* When team-hub-helper is active, replace the native sync item with its richer badge. */
+body.team-hub-ui-ready .status-bar-item.plugin-obsidian-git:not(.mod-clickable) {
+  display: none !important;
+}
+
+.status-bar-item.team-sync-status {
+  --team-sync-color: var(--color-cyan, #22d3ee);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--team-sync-color) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--team-sync-color) 16%, transparent);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.team-sync-status .team-sync-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--team-sync-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--team-sync-color) 24%, transparent);
+}
+
+.team-sync-status.is-clean {
+  --team-sync-color: var(--color-green, #22c55e);
+}
+
+.team-sync-status.is-dirty {
+  --team-sync-color: #f59e0b;
+}
+
+.team-sync-status.is-syncing {
+  --team-sync-color: var(--color-blue, #3b82f6);
+}
+
+.team-sync-status.is-syncing .team-sync-dot {
+  animation: team-sync-pulse 1.2s ease-in-out infinite;
+}
+
+.team-sync-status.is-error {
+  --team-sync-color: var(--color-red, #ef4444);
+  font-weight: 700;
+}
+
+.team-sync-status.is-paused,
+.team-sync-status.is-loading {
+  --team-sync-color: var(--text-muted, #9ca3af);
+}
+
+/* “负责人：全部”比原来的“账号：全部”多一个字，放宽筛选按钮以免出现省略号。 */
+body.team-hub-ui-ready .chw-account-filter {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 130px;
+}
+
+@keyframes team-sync-pulse {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.78);
+  }
 }
