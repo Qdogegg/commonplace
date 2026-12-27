@@ -1,9 +1,9 @@
 {
   "id": "team-hub-helper",
   "name": "团队界面助手",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "minAppVersion": "1.5.0",
-  "description": "极简快速新建任务；团队时间线（日/周/月瀑布色条）；把 Carrot Home 的“账号”统一成“负责人”；状态栏显示更完整的自动同步状态。",
+  "description": "极简快速新建任务；团队时间线（日/周/月瀑布色条）；主页手动拉取/提交推送/自动同步开关；负责人文案统一和动态同步状态。",
   "author": "Q",
   "isDesktopOnly": true
 }

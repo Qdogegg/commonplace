@@ -1208,3 +1208,17 @@ body.team-hub-ui-ready .chw-account-filter {
   padding-top: 2px;
   padding-bottom: 2px;
 }
+
+/* 主页顶部的 Git 手动同步按钮（从 ai/team-home 移植）。 */
+.team-git-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block: 0 16px;
+}
+
+.team-git-actions button[aria-pressed="true"] {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}

@@ -22,7 +22,7 @@
 | Obsidian + 官方 Connectors | 读写 Markdown、显示任务看板与团队时间线；官方 Agent Skills 已接入 DSH |
 | Carrot Home 2.2.4 | Obsidian 首页；任务看板卡片读取 TaskNotes 的数据 |
 | TaskNotes 4.13.1 | 把每个任务存成独立 Markdown 文件（YAML frontmatter），驱动看板和番茄钟 |
-| 团队界面助手 0.5.0（自写） | 团队主页的极简新建任务、团队时间线（日/周/月瀑布色条）和动态同步状态 |
+| 团队界面助手 0.6.0（自写） | 团队主页的极简新建任务、团队时间线（日/周/月瀑布色条）、手动 Git 同步按钮和动态同步状态 |
 | Carrot Gantt 1.2.6 | 历史项目甘特图插件；已从团队主页移除，保留安装以备以后做里程碑规划 |
 | Git | 版本、分支、协作与回退；已关联远端 `Qdogegg/commonplace` |
 | Zotero | 读论文、做高亮；不是知识的事实源，导出 `references.bib` 和笔记到仓库 |
@@ -99,6 +99,7 @@
 - 主页只保留真正常用的三块：成员与公共区导航、任务看板、团队时间线；时钟、通用日历、书签、最近笔记已从首页移除。
 - 主页配置随仓库同步：`.obsidian/plugins/carrot-home/data.json` 保存卡片和布局，`.obsidian/plugins/carrot-home/top-area.json` 保存精简后的顶部状态。不要用旧版默认设置覆盖它们。
 - 窗口右下角的状态栏有两个明显小标签：紫色「分支 main」和动态同步状态（如「自动同步 · 已同步 10:15 · 0 项变更」「自动同步 · 3 项变更 · 待同步」）。同步中会显示「拉取中/提交中/推送中」，网络失败进入离线模式时变红并显示「同步失败（离线）」，暂停时显示「已暂停」。同步状态由团队自写的 [`team-hub-helper`](.obsidian/plugins/team-hub-helper/main.js) 渲染，样式来自 `.obsidian/snippets/team-sync-badge.css`。
+- 主页顶部有三个手动 Git 按钮：「手动拉取」「提交并推送」「自动同步 · 已开启/已暂停」。前两个立即调用 Obsidian Git 的 Pull / Commit-and-sync；第三个切换自动拉取和自动提交推送。同步进行中或 Git 尚未就绪时按钮自动禁用；需要立即同步或临时暂停自动同步时用它们。
 
 ## 团队协作自动化
 
