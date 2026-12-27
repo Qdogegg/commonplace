@@ -1,19 +1,25 @@
 # tofu 的个人笔记
 
-负责人：tofu（[@tofuliuo](https://github.com/tofuliuo)）。这里是 tofu 的写入区，其他成员默认只读；建议请通过 PR 评论提出。
+[毕业设计项目总览](../../projects/thesis/README.md) · [团队文献库](../../literature/README.md) · [成员工作区](../README.md)
 
-本目录于 2026-12-25 从旧库的 `02 Notes/毕设` 迁入，保留四篇原文内容；为接入仓库做了以下无损整理：
+## 分形机器人与控制
 
-- 文件名改为小写 ASCII（原中文标题保留在 `title` 或正文中）；
-- 补充 `owner: tofu`、`project: thesis`、`type note` 的 `state`；旧 `status: planned` 改为 `state: planned`，避免被 Carrot Home 误认成任务；`updated` 更新为迁移日期；
-- 17 个旧 PDF 引用改为指向 `literature/<citekey>/`；内部笔记链接和图片引用改为标准相对 Markdown 链接；
-- 仅复制了被这四篇笔记引用的 11 张图片到 `assets/`。
+- [分形机器人研究构想与生成规则](fractal-morphology-research-notes.md) — 从 Frond 的连接规则读起，了解如何生成 MJCF 模型，以及哪些假设需要通过分层任务验证。
+- [F-MCC 技术规范 v1.0](fmcc-master-technical-spec-v1.md) — 查阅形态与控制协同设计的数学定义、软件架构、训练接口和实验规范。
 
-## 笔记索引
+## 夹爪设计与抓取
 
-- [F-MCC Master Technical Specification v1.0](fmcc-master-technical-spec-v1.md) — 分形形态与控制协同设计的研究纲领、数学定义、软件架构和实验规范（v1.0）。
-- [分形机器人研究构想与生成规则](fractal-morphology-research-notes.md) — 从 Frond、连接规则、MJCF 到分层任务体系的研究构想与待验证假设。
-- [触手夹爪球机器人结构设计](tentacle-gripper-sphere-design.md) — 触手夹爪球机器人的结构设计、进度与保持方案。
-- [论文](paper-plan-and-lit-review.md) — 项目目标、当前进展、17 篇旧文献的阅读要点和相关资料；其中的文献整理日期早于 2026-12-25，之后新增的论文尚未覆盖。
+- [触手夹爪球机器人结构设计](tentacle-gripper-sphere-design.md) — 查看设计要求、结构草图、项目进度和形态保持方案。
+- [机器人抓取规划与控制手记](grasp-planning-and-control.md) — 两页手写原稿，可直接查看原图。
+  - [第 1 页 · 从视觉识别到抓取执行](assets/grasp-control-1.jpg) — 手指自由度、正逆运动学、MuJoCo 仿真与力矩控制。
+  - [第 2 页 · 步态、避障与形态进化](assets/grasp-control-2.jpg) — 支撑相与摆动相、贝塞尔轨迹、动力系统避障与适应度函数。
 
-这些笔记是 tofu 的研究草稿，不等同于已经核验的事实或实验结果；要成为团队共享结论时，请整理到 `ideas/`、`projects/thesis/` 等共享位置并补充可追溯证据。
+## 论文与文献
+
+[论文计划与 17 篇文献阅读笔记](paper-plan-and-lit-review.md) 记录了项目早期目标、阶段进展和阅读要点。文献整理时间早于 2026-12-25，后续收录请查阅[团队文献库](../../literature/README.md)。
+
+## 协作与来源
+
+本目录由 [tofu](https://github.com/tofuliuo) 维护，其他成员默认只读，建议请通过 PR 评论提出。这里的研究草稿仍需核验。形成团队结论时，请按[证据约定](../../_meta/conventions.md)补充来源，整理至 `ideas/` 或[毕业设计项目](../../projects/thesis/README.md)。
+
+2026-12-25 从旧库 `02 Notes/毕设` 迁入四篇笔记，保留原文与中文标题，统一文件名、归属和状态字段。迁入时将 17 个 PDF 引用改为指向文献库，复制 11 张原文引用的图片到 `assets/`，并将内部链接改为相对路径。
