@@ -139,7 +139,16 @@ def check_frontmatter(path: Path, text: str, raw: str, body: str) -> None:
         if path.name != f"{fm.get('title', '')}.md":
             fail(path, "paper card filename must match its title (中文题名.md) while the folder keeps the citekey")
         pdf = path.parent / "paper.pdf"
-        if not pdf.exists():
+        if fm.get("pdf_access") == "external":
+            doi = str(fm.get("doi") or "")
+            arxiv = str(fm.get("arxiv") or "")
+            linked = (
+                (re.fullmatch(r"10[.]\d{4,9}/\S+", doi) and f"](https://doi.org/{doi})" in body)
+                or (re.fullmatch(r"\d{4}[.]\d{4,5}(v\d+)?", arxiv) and f"](https://arxiv.org/abs/{arxiv})" in body)
+            )
+            if not linked:
+                fail(path, "external paper needs a linked DOI or arXiv ID")
+        elif not pdf.exists():
             fail(path, "paper card has no paper.pdf in its folder")
 
     if len(parts) >= 3 and parts[0] == "people":

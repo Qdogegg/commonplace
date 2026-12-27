@@ -5,7 +5,7 @@
 ## 公共入口
 
 - [项目总览](../projects/thesis/README.md)：研究问题、当前判断、决策记录和项目目录。
-- [文献库](../literature/README.md)：17 篇论文的索引、PDF 与论文卡片。
+- [文献库](../literature/README.md)：32 篇论文的索引、原文入口与论文卡片。
 - [任务与排期](../tasks/README.md)：Carrot Home 看板的说明和负责人写法。
 - [团队简要说明书](../docs/team-guide.md)：加入、同步、目录约定与自动检查。
 - [本地 Agent 安装手册](../docs/agent-setup.md)：给协作者本地 DSH 的安装与使用说明。
