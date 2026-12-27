@@ -143,3 +143,15 @@ body.team-hub-ui-ready .chw-account-filter {
     transform: scale(0.78);
   }
 }
+
+.team-git-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block: 0 16px;
+}
+.team-git-actions button[aria-pressed="true"] {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}

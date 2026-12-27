@@ -1,6 +1,6 @@
 "use strict";
 
-const { Plugin } = require("obsidian");
+const { Plugin, Notice } = require("obsidian");
 const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -111,6 +111,7 @@ class TeamHubHelper extends Plugin {
   onunload() {
     if (this._observer) this._observer.disconnect();
     if (this._refreshTimer !== null) clearTimeout(this._refreshTimer);
+    document.querySelectorAll(".team-git-actions").forEach(el => el.remove());
     if (this.statusEl) this.statusEl.remove();
     document.body.classList.remove("team-hub-ui-ready");
   }
@@ -118,6 +119,48 @@ class TeamHubHelper extends Plugin {
   localizeAll() {
     for (const root of document.querySelectorAll(HOME_SELECTOR)) {
       this._localizeRoot(root);
+      const header = root.querySelector(".hearth-inner > .hearth-header");
+      if (header) this._syncActions(header);
+    }
+  }
+
+  _syncActions(header) {
+    let bar = header.parentElement.querySelector(":scope > .team-git-actions");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "team-git-actions";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "当前分支 Git 同步");
+      for (const [id, label] of [
+        ["pull", "手动拉取"],
+        ["push", "提交并推送"],
+        ["pause-automatic-routines", "自动同步"],
+      ]) {
+        const button = bar.createEl("button", { text: label });
+        button.type = "button";
+        button.onclick = () => {
+          if (!this.app.commands.executeCommandById("obsidian-git:" + id)) {
+            new Notice("Git 命令不可用，请检查 Obsidian Git 插件");
+          }
+          this.localizeAll();
+          this.scheduleRefresh(250);
+        };
+      }
+      header.before(bar);
+    }
+    const git = this.app.plugins.plugins["obsidian-git"];
+    const busy = !git?.gitReady || !!git.state?.operation;
+    for (const button of bar.children) {
+      if (button.disabled !== busy) button.disabled = busy;
+    }
+    const toggle = bar.lastElementChild;
+    const paused = git?.localStorage?.getPausedAutomatics?.();
+    const label = !git?.gitReady ? "Git 未就绪" : paused ? "自动同步 · 已暂停" : "自动同步 · 已开启";
+    if (toggle.textContent !== label) {
+      toggle.textContent = label;
+      toggle.setAttribute("aria-pressed", String(!!git?.gitReady && !paused));
+      toggle.title = !git?.gitReady ? "等待 Git 加载" :
+        (paused ? "恢复" : "暂停") + "自动拉取和提交并推送";
     }
   }
 
