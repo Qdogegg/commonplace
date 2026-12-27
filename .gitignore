@@ -56,3 +56,6 @@ __pycache__/
 
 # --- LaTeX build output (ignored; regenerate with tools/tex/build-thesis.cmd) ----
 projects/thesis/paper/build/
+
+!.obsidian/plugins/thesis-home/main.js
+!.obsidian/plugins/thesis-home/styles.css
