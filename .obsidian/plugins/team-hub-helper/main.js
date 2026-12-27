@@ -114,6 +114,18 @@ function primaryOwner(task) {
   return task.owners[0] || "__unassigned";
 }
 
+function taskSpan(task) {
+  const start = task.scheduled || task.due || "";
+  if (!start) return null;
+  let end = task.due || start;
+  if (end < start) end = start;
+  return { start, end };
+}
+
+function shortDate(value) {
+  return value ? value.slice(5).replace("-", "/") : "";
+}
+
 function makeEl(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -373,11 +385,11 @@ class TeamWeekView extends ItemView {
   }
 
   getDisplayText() {
-    return "团队日历";
+    return "团队时间线";
   }
 
   getIcon() {
-    return "calendar-days";
+    return "chart-gantt";
   }
 
   async onOpen() {
@@ -568,232 +580,156 @@ class TeamWeekView extends ItemView {
     if (extras.childElementCount) contentEl.appendChild(extras);
   }
 
-  _renderWeek(contentEl, allTasks, profiles, todayText) {
-    const start = startOfWeek(this.anchorDate);
-    const end = addDays(start, 6);
-    const startText = localDateString(start);
-    const endText = localDateString(end);
-    const weekTasks = allTasks
-      .filter((task) => task.date && task.date >= startText && task.date <= endText)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+  _renderTimeline(contentEl, allTasks, profiles, start, end, todayText, mode) {
+    const days = [];
+    for (let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate()); cursor <= end; cursor = addDays(cursor, 1)) {
+      days.push(cursor);
+    }
+    const dayTexts = days.map((day) => localDateString(day));
+    const startText = dayTexts[0];
+    const endText = dayTexts[dayTexts.length - 1];
+    const periodItems = allTasks
+      .map((task) => ({ task, span: taskSpan(task) }))
+      .filter(({ span }) => span && span.start <= endText && span.end >= startText)
+      .sort((a, b) => a.span.start.localeCompare(b.span.start) || a.task.title.localeCompare(b.task.title));
+    const periodTasks = periodItems.map(({ task }) => task);
     const active = allTasks.filter((task) => !task.done);
-    const overdue = active.filter((task) => task.date && task.date < startText);
-    const unscheduled = active.filter((task) => !task.date);
+    const overdue = active.filter((task) => {
+      const span = taskSpan(task);
+      return span && span.end < startText;
+    });
+    const unscheduled = active.filter((task) => !task.scheduled && !task.due);
 
     this._appendSummary(contentEl, [
-      { label: "本周", count: weekTasks.length },
-      { label: "待办", count: weekTasks.filter((task) => task.status === "open").length },
-      { label: "进行中", count: weekTasks.filter((task) => task.status === "in-progress").length },
-      { label: "已完成", count: weekTasks.filter((task) => task.done).length },
-      ...(overdue.length ? [{ label: "逾期未处理", count: overdue.length, warning: true }] : []),
+      { label: mode === "day" ? (dayTexts[0] === todayText ? "今天" : "当天") : mode === "month" ? "当月" : "本周", count: periodTasks.length },
+      { label: "待办", count: periodTasks.filter((task) => task.status === "open").length },
+      { label: "进行中", count: periodTasks.filter((task) => task.status === "in-progress").length },
+      { label: "已完成", count: periodTasks.filter((task) => task.done).length },
+      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
       ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
     ]);
 
-    const gridWrap = makeEl("div", "team-week-grid-wrap");
-    const grid = makeEl("div", "team-week-grid");
-    grid.setAttribute("role", "grid");
-    grid.setAttribute("aria-label", `${weekRangeLabel(start, end)} 团队周计划`);
-    grid.appendChild(makeEl("div", "team-week-corner", "负责人"));
+    const wrap = makeEl("div", "team-gantt-wrap");
+    const chart = makeEl("div", "team-gantt-chart mode-" + mode);
+    const axis = makeEl("div", "team-gantt-axis");
+    axis.appendChild(makeEl("div", "team-gantt-label-head", "任务"));
+    const headCells = makeEl("div", "team-gantt-daycells");
+    headCells.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
 
-    for (let index = 0; index < 7; index += 1) {
-      const day = addDays(start, index);
-      const dayText = localDateString(day);
-      const head = makeEl("div", "team-week-dayhead");
-      if (dayText === todayText) head.classList.add("is-today");
-      if (index >= 5) head.classList.add("is-weekend");
-      head.append(makeEl("span", "team-week-weekday", WEEKDAY_NAMES[index]), makeEl("span", "team-week-date", monthDay(day)));
-      if (dayText === todayText) head.append(makeEl("span", "team-week-today-tag", "今天"));
-      grid.appendChild(head);
-    }
-
-    for (const profile of profiles) {
-      const member = makeEl("div", "team-week-member");
-      member.style.setProperty("--team-owner-color", profile.color);
-      const count = weekTasks.filter(
-        (task) => primaryOwner(task) === profile.id && !task.done
-      ).length;
-      member.append(
-        makeEl("span", "team-week-owner-dot"),
-        makeEl("span", "team-week-owner-name", profile.name)
-      );
-      if (count) member.append(makeEl("span", "team-week-owner-count", String(count)));
-      grid.appendChild(member);
-
-      for (let index = 0; index < 7; index += 1) {
-        const day = addDays(start, index);
-        const dayText = localDateString(day);
-        const cell = makeEl("div", "team-week-cell");
-        cell.style.setProperty("--team-owner-color", profile.color);
-        if (dayText === todayText) cell.classList.add("is-today");
-        if (index >= 5) cell.classList.add("is-weekend");
-        const cellTasks = weekTasks.filter(
-          (task) => task.date === dayText && primaryOwner(task) === profile.id
+    for (let index = 0; index < days.length; index += 1) {
+      const day = days[index];
+      const text = dayTexts[index];
+      const weekday = weekdayIndex(day);
+      const cell = makeEl("div", "team-gantt-daycell");
+      if (text === todayText) cell.classList.add("is-today");
+      if (weekday >= 5) cell.classList.add("is-weekend");
+      if (mode === "month") {
+        cell.append(
+          makeEl("span", "team-gantt-dow", WEEKDAY_NAMES[weekday].slice(-1)),
+          makeEl("span", "team-gantt-date", String(day.getDate()))
         );
-        for (const task of cellTasks) {
-          cell.appendChild(this._taskChip(task, profile.name, profile.color));
-        }
-        grid.appendChild(cell);
+      } else if (mode === "day") {
+        cell.append(
+          makeEl("span", "team-gantt-dow", WEEKDAY_NAMES[weekday]),
+          makeEl("span", "team-gantt-date", monthDay(day))
+        );
+      } else {
+        cell.append(
+          makeEl("span", "team-gantt-dow", WEEKDAY_NAMES[weekday]),
+          makeEl("span", "team-gantt-date", monthDay(day))
+        );
       }
+      if (text === todayText && mode !== "month") {
+        cell.appendChild(makeEl("span", "team-gantt-today-tag", "今天"));
+      }
+      headCells.appendChild(cell);
     }
-    gridWrap.appendChild(grid);
-    contentEl.appendChild(gridWrap);
+    axis.appendChild(headCells);
+    chart.appendChild(axis);
 
-    if (weekTasks.length === 0) {
-      contentEl.appendChild(
-        makeEl("div", "team-week-empty", "这一周还没有排期任务。写一条任务，或切换到别的周。")
-      );
-    }
-    this._appendExtras(contentEl, overdue, unscheduled);
-  }
-
-  _renderDay(contentEl, allTasks, profiles, todayText) {
-    const dayText = localDateString(this.anchorDate);
-    const dayTasks = allTasks
-      .filter((task) => task.date === dayText)
-      .sort((a, b) => a.title.localeCompare(b.title));
-    const active = allTasks.filter((task) => !task.done);
-    const overdue = active.filter((task) => task.date && task.date < dayText);
-    const unscheduled = active.filter((task) => !task.date);
-
-    this._appendSummary(contentEl, [
-      { label: dayText === todayText ? "今天" : "当天", count: dayTasks.length },
-      { label: "待办", count: dayTasks.filter((task) => task.status === "open").length },
-      { label: "进行中", count: dayTasks.filter((task) => task.status === "in-progress").length },
-      { label: "已完成", count: dayTasks.filter((task) => task.done).length },
-      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
-      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
-    ]);
-
-    const board = makeEl("div", "team-day-board");
     for (const profile of profiles) {
-      const lane = makeEl("section", "team-day-lane");
-      lane.style.setProperty("--team-owner-color", profile.color);
-      const laneTasks = dayTasks.filter((task) => primaryOwner(task) === profile.id);
-      const laneHead = makeEl("div", "team-day-lane-head");
-      laneHead.append(
+      const items = periodItems
+        .filter(({ task }) => primaryOwner(task) === profile.id)
+        .sort((a, b) => a.span.start.localeCompare(b.span.start) || a.task.title.localeCompare(b.task.title));
+      const groupHeader = makeEl("div", "team-gantt-group-header");
+      groupHeader.style.setProperty("--team-owner-color", profile.color);
+      groupHeader.append(
         makeEl("span", "team-week-owner-dot"),
-        makeEl("span", "team-day-owner-name", profile.name)
+        makeEl("span", "team-gantt-owner-name", profile.name),
+        makeEl("span", "team-gantt-group-count", `${items.length} 项`)
       );
-      const activeCount = laneTasks.filter((task) => !task.done).length;
-      if (activeCount) laneHead.appendChild(makeEl("span", "team-week-owner-count", String(activeCount)));
-      const laneBody = makeEl("div", "team-day-lane-body");
-      for (const task of laneTasks) {
-        laneBody.appendChild(this._taskChip(task, profile.name, profile.color));
+      chart.appendChild(groupHeader);
+
+      if (!items.length) {
+        chart.appendChild(makeEl("div", "team-gantt-empty-row", "这个时段没有安排"));
+        continue;
       }
-      if (!laneTasks.length) {
-        laneBody.appendChild(makeEl("div", "team-day-empty-slot", "这一天没有安排"));
-      }
-      lane.append(laneHead, laneBody);
-      board.appendChild(lane);
-    }
-    contentEl.appendChild(board);
 
-    if (dayTasks.length === 0) {
-      contentEl.appendChild(
-        makeEl("div", "team-week-empty", "这一天没有排期任务。点右上「＋ 新任务」记一条。")
-      );
-    }
-    this._appendExtras(contentEl, overdue, unscheduled);
-  }
-
-  _renderMonth(contentEl, allTasks, profiles, todayText) {
-    const year = this.anchorDate.getFullYear();
-    const month = this.anchorDate.getMonth();
-    const monthStart = new Date(year, month, 1);
-    const monthEnd = new Date(year, month + 1, 0);
-    const monthStartText = localDateString(monthStart);
-    const monthEndText = localDateString(monthEnd);
-    const monthTasks = allTasks
-      .filter((task) => task.date && task.date >= monthStartText && task.date <= monthEndText)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
-    const active = allTasks.filter((task) => !task.done);
-    const overdue = active.filter((task) => task.date && task.date < monthStartText);
-    const unscheduled = active.filter((task) => !task.date);
-
-    this._appendSummary(contentEl, [
-      { label: "当月", count: monthTasks.length },
-      { label: "待办", count: monthTasks.filter((task) => task.status === "open").length },
-      { label: "进行中", count: monthTasks.filter((task) => task.status === "in-progress").length },
-      { label: "已完成", count: monthTasks.filter((task) => task.done).length },
-      ...(overdue.length ? [{ label: "此前逾期", count: overdue.length, warning: true }] : []),
-      ...(unscheduled.length ? [{ label: "未排期", count: unscheduled.length, warning: true }] : []),
-    ]);
-
-    const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
-    const legend = makeEl("div", "team-month-legend");
-    for (const profile of profiles) {
-      const item = makeEl("span", "team-month-legend-item");
-      item.style.setProperty("--team-owner-color", profile.color);
-      const count = monthTasks.filter((task) => primaryOwner(task) === profile.id).length;
-      item.append(
-        makeEl("span", "team-week-owner-dot"),
-        makeEl("span", "", profile.name),
-        makeEl("b", "", String(count))
-      );
-      legend.appendChild(item);
-    }
-    contentEl.appendChild(legend);
-
-    const gridWrap = makeEl("div", "team-month-grid-wrap");
-    const grid = makeEl("div", "team-month-grid");
-    grid.setAttribute("role", "grid");
-    grid.setAttribute("aria-label", `${year}年${month + 1}月 团队月历`);
-    for (const weekday of WEEKDAY_NAMES) {
-      grid.appendChild(makeEl("div", "team-month-dow", weekday));
-    }
-
-    const gridStart = startOfWeek(monthStart);
-    const gridEnd = addDays(startOfWeek(monthEnd), 6);
-    for (let cursor = new Date(gridStart); cursor <= gridEnd; cursor = addDays(cursor, 1)) {
-      const dayText = localDateString(cursor);
-      const dayIndex = weekdayIndex(cursor);
-      const inMonth = cursor.getMonth() === month;
-      const cell = makeEl("div", "team-month-cell");
-      if (!inMonth) cell.classList.add("is-outside");
-      if (dayText === todayText) cell.classList.add("is-today");
-      if (dayIndex >= 5) cell.classList.add("is-weekend");
-
-      const dayButton = makeEl("button", "team-month-daynum", String(cursor.getDate()));
-      dayButton.type = "button";
-      dayButton.title = `查看 ${cursor.getFullYear()}年${cursor.getMonth() + 1}月${cursor.getDate()}日（${WEEKDAY_NAMES[dayIndex]}）`;
-      dayButton.setAttribute("aria-label", dayButton.title);
-      if (dayText === todayText) dayButton.append(makeEl("span", "team-month-today-tag", "今天"));
-      dayButton.addEventListener("click", () => {
-        this.anchorDate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-        this._setViewMode("day");
-      });
-      cell.appendChild(dayButton);
-
-      const dayTasks = monthTasks.filter((task) => task.date === dayText);
-      if (dayTasks.length) {
-        const list = makeEl("div", "team-month-tasks");
-        for (const task of dayTasks.slice(0, 3)) {
-          const owner = profileById.get(primaryOwner(task)) || profiles[0];
-          const chip = this._taskChip(task, owner.name, owner.color);
-          chip.classList.add("team-month-task");
-          list.appendChild(chip);
+      for (const { task, span } of items) {
+        let first = dayTexts.findIndex((text) => text >= span.start);
+        if (first < 0) first = 0;
+        let last = -1;
+        for (let index = dayTexts.length - 1; index >= 0; index -= 1) {
+          if (dayTexts[index] <= span.end) {
+            last = index;
+            break;
+          }
         }
-        if (dayTasks.length > 3) {
-          const more = makeEl("button", "team-month-more", `+${dayTasks.length - 3} 条`);
-          more.type = "button";
-          more.addEventListener("click", (event) => {
-            event.stopPropagation();
-            this.anchorDate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-            this._setViewMode("day");
-          });
-          list.appendChild(more);
-        }
-        cell.appendChild(list);
-      }
-      grid.appendChild(cell);
-    }
-    gridWrap.appendChild(grid);
-    contentEl.appendChild(gridWrap);
+        if (last < 0 || first > last) continue;
 
-    if (monthTasks.length === 0) {
-      contentEl.appendChild(
-        makeEl("div", "team-week-empty", "这个月还没有排期任务。用两侧箭头查看别的月份。")
-      );
+        const row = makeEl("div", "team-gantt-row");
+        row.style.setProperty("--team-owner-color", profile.color);
+        if (task.done) row.classList.add("is-done");
+
+        const rangeText = span.start === span.end ? span.start : `${span.start} → ${span.end}`;
+        const metaParts = [task.statusLabel];
+        metaParts.push(span.start === span.end ? shortDate(span.start) : `${shortDate(span.start)} → ${shortDate(span.end)}`);
+        if (task.priority === "high") metaParts.push("高优先");
+        const label = makeEl("button", "team-gantt-task-label");
+        label.type = "button";
+        label.title = `${task.title}\n${profile.name} · ${task.statusLabel}\n${rangeText}`;
+        label.setAttribute("aria-label", label.title);
+        label.append(
+          makeEl("span", "team-gantt-task-name", task.title),
+          makeEl("span", "team-gantt-task-meta", metaParts.join(" · "))
+        );
+        label.addEventListener("click", () => this._openTask(task));
+
+        const track = makeEl("div", "team-gantt-track");
+        track.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
+        const background = makeEl("div", "team-gantt-track-bg");
+        background.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
+        for (let index = 0; index < days.length; index += 1) {
+          const cell = makeEl("span", "team-gantt-bg-cell");
+          if (dayTexts[index] === todayText) cell.classList.add("is-today");
+          if (weekdayIndex(days[index]) >= 5) cell.classList.add("is-weekend");
+          background.appendChild(cell);
+        }
+        track.appendChild(background);
+
+        const bar = makeEl("button", "team-gantt-bar");
+        bar.type = "button";
+        bar.style.setProperty("--team-owner-color", profile.color);
+        bar.style.gridColumn = `${first + 1} / span ${last - first + 1}`;
+        if (task.done) bar.classList.add("is-done");
+        if (task.status === "in-progress") bar.classList.add("is-progress");
+        if (task.priority === "high") bar.classList.add("is-high");
+        if (span.start < startText) bar.classList.add("is-clipped-left");
+        if (span.end > endText) bar.classList.add("is-clipped-right");
+        bar.title = `${task.title}\n${profile.name} · ${task.statusLabel}\n${rangeText}`;
+        bar.setAttribute("aria-label", bar.title);
+        bar.addEventListener("click", () => this._openTask(task));
+        track.appendChild(bar);
+        row.append(label, track);
+        chart.appendChild(row);
+      }
+    }
+
+    wrap.appendChild(chart);
+    contentEl.appendChild(wrap);
+
+    if (periodTasks.length === 0) {
+      contentEl.appendChild(makeEl("div", "team-week-empty", "这个时段还没有排期任务。"));
     }
     this._appendExtras(contentEl, overdue, unscheduled);
   }
@@ -817,17 +753,17 @@ class TeamWeekView extends ItemView {
     let nextLabel;
     if (mode === "day") {
       periodLabel = `${this.anchorDate.getFullYear()}年${this.anchorDate.getMonth() + 1}月${this.anchorDate.getDate()}日 · ${WEEKDAY_NAMES[weekdayIndex(this.anchorDate)]}`;
-      subtitle = "按负责人分栏看当天；点任务打开，用左右箭头切换日期。";
+      subtitle = "按负责人分组的当天时间线；点任务或色条打开，用左右箭头切换日期。";
       previousLabel = "前一天";
       nextLabel = "后一天";
     } else if (mode === "month") {
       periodLabel = `${this.anchorDate.getFullYear()}年${this.anchorDate.getMonth() + 1}月`;
-      subtitle = "点日期数字进入当日视图；点任务直接打开，用左右箭头切换月份。";
+      subtitle = "按负责人分组的月时间线；色条从计划开始日画到截止日，点任务或色条打开。";
       previousLabel = "上一月";
       nextLabel = "下一月";
     } else {
       periodLabel = weekRangeLabel(startOfWeek(this.anchorDate), addDays(startOfWeek(this.anchorDate), 6));
-      subtitle = "按计划开始日排；点任务可打开，用左右箭头切换周。";
+      subtitle = "按负责人分组的周时间线；色条从计划开始日画到截止日（无截止则只标当天）。";
       previousLabel = "上一周";
       nextLabel = "下一周";
     }
@@ -877,9 +813,19 @@ class TeamWeekView extends ItemView {
     header.appendChild(controls);
     contentEl.appendChild(header);
 
-    if (mode === "day") this._renderDay(contentEl, allTasks, profiles, todayText);
-    else if (mode === "month") this._renderMonth(contentEl, allTasks, profiles, todayText);
-    else this._renderWeek(contentEl, allTasks, profiles, todayText);
+    let rangeStart;
+    let rangeEnd;
+    if (mode === "day") {
+      rangeStart = this.anchorDate;
+      rangeEnd = this.anchorDate;
+    } else if (mode === "month") {
+      rangeStart = new Date(this.anchorDate.getFullYear(), this.anchorDate.getMonth(), 1);
+      rangeEnd = new Date(this.anchorDate.getFullYear(), this.anchorDate.getMonth() + 1, 0);
+    } else {
+      rangeStart = startOfWeek(this.anchorDate);
+      rangeEnd = addDays(rangeStart, 6);
+    }
+    this._renderTimeline(contentEl, allTasks, profiles, rangeStart, rangeEnd, todayText, mode);
 
     contentEl.scrollTop = previousScroll;
   }

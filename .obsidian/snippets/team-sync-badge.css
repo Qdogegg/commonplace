@@ -908,3 +908,303 @@ body.team-hub-ui-ready .chw-account-filter {
   font-size: 10.5px;
   box-shadow: none;
 }
+
+/* 团队时间线：按负责人分组、从左到右延伸的横向色条（日 / 周 / 月共用）。 */
+.team-gantt-wrap {
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.team-gantt-chart {
+  min-width: 880px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-primary);
+}
+
+.team-gantt-axis,
+.team-gantt-row {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.team-gantt-axis {
+  min-height: 34px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.team-gantt-label-head {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-right: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.team-gantt-daycells {
+  display: grid;
+  min-width: 0;
+}
+
+.team-gantt-daycell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 2px 4px;
+  min-width: 0;
+  padding: 4px 2px;
+  border-left: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.team-gantt-daycell:first-child {
+  border-left: 0;
+}
+
+.team-gantt-daycell.is-weekend {
+  background: color-mix(in srgb, var(--background-secondary) 82%, var(--background-primary));
+}
+
+.team-gantt-daycell.is-today {
+  background: color-mix(in srgb, var(--interactive-accent) 23%, var(--background-secondary));
+  color: var(--text-normal);
+}
+
+.team-gantt-dow {
+  font-weight: 600;
+}
+
+.team-gantt-date {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-gantt-daycell.is-today .team-gantt-date {
+  color: var(--text-normal);
+}
+
+.team-gantt-today-tag {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.team-gantt-chart.mode-month .team-gantt-daycell {
+  gap: 1px;
+  padding: 4px 0;
+  font-size: 10px;
+}
+
+.team-gantt-group-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: color-mix(in srgb, var(--team-owner-color) 11%, var(--background-secondary));
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.team-gantt-axis + .team-gantt-group-header {
+  border-top: 0;
+}
+
+.team-gantt-owner-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-gantt-group-count {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--team-owner-color) 18%, transparent);
+  color: var(--text-normal);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-gantt-empty-row {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.team-gantt-row {
+  align-items: stretch;
+  min-height: 38px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.team-gantt-row:last-child {
+  border-bottom: 0;
+}
+
+.team-week-view button.team-gantt-task-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 3px 10px 3px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.team-week-view button.team-gantt-task-label:hover {
+  background: var(--background-modifier-hover);
+}
+
+.team-gantt-task-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-gantt-task-meta {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-gantt-row.is-done .team-gantt-task-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.team-gantt-track {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 38px;
+  overflow: hidden;
+}
+
+.team-gantt-track-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+}
+
+.team-gantt-bg-cell {
+  min-width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--background-modifier-border) 55%, transparent);
+}
+
+.team-gantt-bg-cell:first-child {
+  border-left: 0;
+}
+
+.team-gantt-bg-cell.is-weekend {
+  background: color-mix(in srgb, var(--background-secondary) 36%, transparent);
+}
+
+.team-gantt-bg-cell.is-today {
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
+.team-week-view button.team-gantt-bar {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  height: 20px;
+  min-width: 0;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--team-owner-color);
+  color: transparent;
+  font-size: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #ffffff 15%, transparent);
+  cursor: pointer;
+}
+
+.team-week-view button.team-gantt-bar:hover {
+  filter: brightness(1.14);
+}
+
+.team-week-view button.team-gantt-bar.is-progress {
+  background: repeating-linear-gradient(135deg, var(--team-owner-color) 0 7px, color-mix(in srgb, var(--team-owner-color) 72%, #0b1220) 7px 14px);
+}
+
+.team-week-view button.team-gantt-bar.is-high {
+  box-shadow: 0 0 0 1px color-mix(in srgb, #fbbf24 70%, transparent);
+}
+
+.team-week-view button.team-gantt-bar.is-done {
+  opacity: 0.32;
+}
+
+.team-week-view button.team-gantt-bar.is-clipped-left {
+  border-top-left-radius: 1px;
+  border-bottom-left-radius: 1px;
+}
+
+.team-week-view button.team-gantt-bar.is-clipped-right {
+  border-top-right-radius: 1px;
+  border-bottom-right-radius: 1px;
+}
+
+.team-week-view button.team-gantt-bar.is-clipped-right::after {
+  position: absolute;
+  top: -2px;
+  right: 4px;
+  color: color-mix(in srgb, #ffffff 85%, transparent);
+  content: "›";
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.team-gantt-chart.mode-month .team-gantt-row,
+.team-gantt-chart.mode-month .team-gantt-track {
+  min-height: 34px;
+}
+
+.team-gantt-chart.mode-month .team-gantt-task-label {
+  min-height: 34px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}

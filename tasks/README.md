@@ -11,7 +11,7 @@
 
 任务不是项目事实源：项目当前结论与决策在 [`projects/thesis/README.md`](../projects/thesis/README.md)；已完成的任务可以归档，但不要删除有价值的上下文。
 
-- **团队日历**直接读取同一批 TaskNotes 任务：主页第四块可切换日 / 周 / 月。日视图是当天 tofu / qiuli / Q 的分栏，周视图是负责人 × 周一–周日，月视图是七列月历并可点日期数字进入当天。都按计划开始日排；点任务打开笔记，箭头切换当前粒度，顶部「＋ 新任务」回到极简弹窗；逾期和未排期单独列在下方。它只针对 [`projects/thesis/README.md`](../projects/thesis/README.md) 一个项目，没有项目选择器；需要改日期、负责人或项目，点开任务后在 TaskNotes 里编辑 `scheduled` / `due` / `content_accounts` / `projects`。
+- **团队时间线**直接读取同一批 TaskNotes 任务：主页第四块是可切换日 / 周 / 月的瀑布式时间线。按 tofu / qiuli / Q 分组，每个任务一行，右侧横向色条从计划开始日延伸到截止日（无截止日只占当天），当前视图装不下的一端显示 `›`；日 / 周 / 月分别使用当天、周一–周日、整月日期轴。今天所在列高亮；点任务名或色条打开笔记，箭头按当前粒度切换，顶部「＋ 新任务」回到极简弹窗；逾期和未排期单独列在下方。它只针对 [`projects/thesis/README.md`](../projects/thesis/README.md) 一个项目，没有项目选择器；需要改日期、负责人或项目，点开任务后在 TaskNotes 里编辑 `scheduled` / `due` / `content_accounts` / `projects`。
 - **负责人**：极简弹窗里直接点 **tofu / qiuli / Q** 中的一位，底层会写入 `content_accounts: [tofu]` 或 `content_accounts: [Q]`；这也是看板卡片底部显示的成员标签和「负责人」筛选的依据。弹窗会记住上次选择，一个任务只选一位主负责人。
 - 也可以从 TaskNotes 的**完整新建/编辑窗口**，在「负责人」字段输入 `tofu`、`qiuli` 或 `Q`；所有入口读写同一个 `content_accounts` 字段，不需要重复填。
 - 不要再在标题前加 `[tofu]` 或正文首行写负责人；这两个字段已由插件自动读写。看板任务卡会显示「负责人：…」与成员标签。

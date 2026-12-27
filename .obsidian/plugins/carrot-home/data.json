@@ -231,7 +231,7 @@
         },
         {
           "kind": "leaf",
-          "title": "团队日历",
+          "title": "团队时间线",
           "leafView": {
             "viewType": "team-week-view",
             "hideHeader": true
