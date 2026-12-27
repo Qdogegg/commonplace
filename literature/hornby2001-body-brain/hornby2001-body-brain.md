@@ -1,11 +1,12 @@
 ---
-title: "Body-Brain Co-evolution Using L-systems as a Generative Encoding"
+title: "以 L 系统为生成编码的身体—大脑协同进化"
+original_title: "Body-Brain Co-evolution Using L-systems as a Generative Encoding"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: hornby2001-body-brain
 authors:
   - "Gregory S. Hornby"
@@ -15,8 +16,9 @@ venue: "Proceedings of the Genetic and Evolutionary Computation Conference (GECC
 sources: []
 ---
 
-# Body-Brain Co-evolution Using L-systems as a Generative Encoding
+# 以 L 系统为生成编码的身体—大脑协同进化
 
+- **英文原题**：Body-Brain Co-evolution Using L-systems as a Generative Encoding
 - **作者**：Gregory S. Hornby；Jordan B. Pollack
 - **年份 / 出处**：2001 · Proceedings of the Genetic and Evolutionary Computation Conference (GECCO-2001)
 - **PDF**：[paper.pdf](paper.pdf)

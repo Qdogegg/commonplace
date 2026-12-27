@@ -1,11 +1,12 @@
 ---
-title: "How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance"
+title: "如何为腱驱动连续体机器人建模并基准评估建模性能"
+original_title: "How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: rao2021-tendon-driven
 authors:
   - "Priyanka Rao"
@@ -18,8 +19,9 @@ doi: "10.3389/frobt.2020.630245"
 sources: []
 ---
 
-# How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance
+# 如何为腱驱动连续体机器人建模并基准评估建模性能
 
+- **英文原题**：How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance
 - **作者**：Priyanka Rao；Quentin Peyron；Sven Lilge；Jessica Burgner-Kahrs
 - **年份 / 出处**：2021 · Frontiers in Robotics and AI
 - **DOI**：[10.3389/frobt.2020.630245](https://doi.org/10.3389/frobt.2020.630245)

@@ -1,11 +1,12 @@
 ---
-title: "MorphoGen: Evolving Robot Morphologies with Large Language Models"
+title: "MorphoGen：利用大语言模型演化机器人形态"
+original_title: "MorphoGen: Evolving Robot Morphologies with Large Language Models"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: morphogen2026
 authors: []
 year: 2026
@@ -13,8 +14,9 @@ venue: "ICLR 2026 (under review; anonymous PDF)"
 sources: []
 ---
 
-# MorphoGen: Evolving Robot Morphologies with Large Language Models
+# MorphoGen：利用大语言模型演化机器人形态
 
+- **英文原题**：MorphoGen: Evolving Robot Morphologies with Large Language Models
 - **作者**：匿名投稿（双盲审稿 PDF）
 - **年份 / 出处**：2026 · ICLR 2026 (under review; anonymous PDF)
 - **PDF**：[paper.pdf](paper.pdf)

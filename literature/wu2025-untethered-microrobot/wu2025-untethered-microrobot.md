@@ -1,11 +1,12 @@
 ---
-title: "Untethered soft microrobot driven by a single actuator for agile navigations"
+title: "单执行器驱动的无缆软体微型机器人实现敏捷导航"
+original_title: "Untethered soft microrobot driven by a single actuator for agile navigations"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: wu2025-untethered-microrobot
 authors:
   - "Yichuan Wu"
@@ -20,8 +21,9 @@ doi: "10.1038/s41467-025-61810-1"
 sources: []
 ---
 
-# Untethered soft microrobot driven by a single actuator for agile navigations
+# 单执行器驱动的无缆软体微型机器人实现敏捷导航
 
+- **英文原题**：Untethered soft microrobot driven by a single actuator for agile navigations
 - **作者**：Yichuan Wu；Lai Cao；Guobin Lu；Peng Wang；Longqi Ran；Bei Peng
 - **年份 / 出处**：2025 · Nature Communications
 - **DOI**：[10.1038/s41467-025-61810-1](https://doi.org/10.1038/s41467-025-61810-1)

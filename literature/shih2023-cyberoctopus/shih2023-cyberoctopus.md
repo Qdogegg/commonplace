@@ -1,11 +1,12 @@
 ---
-title: "Hierarchical control and learning of a foraging CyberOctopus"
+title: "觅食 CyberOctopus 的分层控制与学习"
+original_title: "Hierarchical control and learning of a foraging CyberOctopus"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: shih2023-cyberoctopus
 authors:
   - "Chia-Hsien Shih"
@@ -22,8 +23,9 @@ arxiv: "2302.05811"
 sources: []
 ---
 
-# Hierarchical control and learning of a foraging CyberOctopus
+# 觅食 CyberOctopus 的分层控制与学习
 
+- **英文原题**：Hierarchical control and learning of a foraging CyberOctopus
 - **作者**：Chia-Hsien Shih；Noel Naughton；Udit Halder；Heng-Sheng Chang；Seung Hyun Kim；Rhanor Gillette；Prashant G. Mehta；Mattia Gazzola
 - **年份 / 出处**：2023 · arXiv preprint
 - **arXiv**：[2302.05811](https://arxiv.org/abs/2302.05811)

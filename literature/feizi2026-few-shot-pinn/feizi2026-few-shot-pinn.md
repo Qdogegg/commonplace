@@ -1,11 +1,12 @@
 ---
-title: "Few-Shot Physics-Informed Neural Network for Shape Reconstruction of Concentric-Tube Robots"
+title: "面向同心管机器人形状重建的小样本物理信息神经网络"
+original_title: "Few-Shot Physics-Informed Neural Network for Shape Reconstruction of Concentric-Tube Robots"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: feizi2026-few-shot-pinn
 authors:
   - "Navid Feizi"
@@ -18,8 +19,9 @@ arxiv: "2605.12790"
 sources: []
 ---
 
-# Few-Shot Physics-Informed Neural Network for Shape Reconstruction of Concentric-Tube Robots
+# 面向同心管机器人形状重建的小样本物理信息神经网络
 
+- **英文原题**：Few-Shot Physics-Informed Neural Network for Shape Reconstruction of Concentric-Tube Robots
 - **作者**：Navid Feizi；Filipe C. Pedrosa；Rajni V. Patel；Jagadeesan Jayender
 - **年份 / 出处**：2026 · arXiv preprint
 - **arXiv**：[2605.12790](https://arxiv.org/abs/2605.12790)

@@ -37,6 +37,7 @@
 ├─ README.md                 # 本文件
 ├─ references.bib            # 参考文献库（导入条目为临时元数据，之后由 Zotero 接管）
 ├─ people/                    # 每位成员独立的个人笔记区（tofu/、qiuli/、q/）
+├─ 导航/                      # 主页卡片的短入口页：清楚的中文标题 + 对应 README 链接
 ├─ shared/README.md           # 公共区入口：项目、文献、任务、文档导航
 ├─ literature/               # 17 篇已导入论文：每篇一个目录（paper.pdf + 同名论文卡片）
 ├─ ideas/                    # 原子化观点、假设
@@ -92,7 +93,7 @@
 
 ## 团队主页
 
-- Carrot Home 首页标题为「毕业设计 · 团队工作台」，顶部直接进入 **成员工作区（tofu / qiuli / Q）** 和 **公共区**（公共区入口、项目总览、文献库、团队手册、Agent 手册）。
+- Carrot Home 首页标题为「毕业设计 · 团队工作台」，顶部进入 **成员工作区（tofu / qiuli / Q）** 和 **公共区**（公共区入口、项目总览、文献库、团队手册、Agent 手册）。每张卡片先打开 `导航/` 中同名的短入口页，再由入口页链接到对应的 README/手册，避免点开后只看到一个笼统的 `README` 标签。
 - 主页只保留真正常用的三块：成员与公共区导航、任务看板、项目甘特图；时钟、通用日历、书签、最近笔记以及顶部便签/番茄钟已从首页移除（仍可分别从 Obsidian/TaskNotes 调用）。
 - 主页配置随仓库同步：`.obsidian/plugins/carrot-home/data.json` 保存卡片和布局，`.obsidian/plugins/carrot-home/top-area.json` 保存精简后的顶部状态。不要用旧版默认设置覆盖它们。
 - 窗口右下角的状态栏有两个明显小标签：紫色「分支 main」和青色「N 项变更 自动同步」；`N = 0` 表示工作区已全部提交，`N > 0` 表示这些改动会在下一次自动同步时提交。标签由 `.obsidian/snippets/team-sync-badge.css` 提供，并在 `.obsidian/appearance.json` 中启用。

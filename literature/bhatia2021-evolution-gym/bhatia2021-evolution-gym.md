@@ -1,11 +1,12 @@
 ---
-title: "Evolution Gym: A Large-Scale Benchmark for Evolving Soft Robots"
+title: "Evolution Gym：面向软体机器人进化的大规模基准"
+original_title: "Evolution Gym: A Large-Scale Benchmark for Evolving Soft Robots"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: bhatia2021-evolution-gym
 authors:
   - "Jagdeep Singh Bhatia"
@@ -19,8 +20,9 @@ arxiv: "2201.09863"
 sources: []
 ---
 
-# Evolution Gym: A Large-Scale Benchmark for Evolving Soft Robots
+# Evolution Gym：面向软体机器人进化的大规模基准
 
+- **英文原题**：Evolution Gym: A Large-Scale Benchmark for Evolving Soft Robots
 - **作者**：Jagdeep Singh Bhatia；Holly Jackson；Yunsheng Tian；Jie Xu；Wojciech Matusik
 - **年份 / 出处**：2021 · Advances in Neural Information Processing Systems 34 (NeurIPS 2021)
 - **arXiv**：[2201.09863](https://arxiv.org/abs/2201.09863)

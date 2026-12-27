@@ -1,11 +1,12 @@
 ---
-title: "RoboMorph: Evolving Robot Morphology using Large Language Models"
+title: "RoboMorph：利用大语言模型演化机器人形态"
+original_title: "RoboMorph: Evolving Robot Morphology using Large Language Models"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: qiu2025-robomorph
 authors:
   - "Kevin Qiu"
@@ -20,8 +21,9 @@ arxiv: "2407.08626"
 sources: []
 ---
 
-# RoboMorph: Evolving Robot Morphology using Large Language Models
+# RoboMorph：利用大语言模型演化机器人形态
 
+- **英文原题**：RoboMorph: Evolving Robot Morphology using Large Language Models
 - **作者**：Kevin Qiu；Władysław Pałucki；Krzysztof Ciebiera；Paweł Fijałkowski；Marek Cygan；Łukasz Kuciński
 - **年份 / 出处**：2025 · ICLR 2025 Workshop on Foundation Models in the Wild
 - **arXiv**：[2407.08626](https://arxiv.org/abs/2407.08626)

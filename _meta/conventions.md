@@ -42,6 +42,7 @@
 | `sources` | citekey 或内部记录链接的列表 |
 | `citekey` | 仅论文卡片：与 Zotero Better BibTeX 一致的 citekey |
 | `title` | 笔记标题（推荐）；论文卡片必须填写完整标题 |
+| `original_title` | 仅论文卡片：原文标题；当 `title` 使用中文译名时保留英文原题，便于引用检索 |
 | `authors` | 仅论文卡片：作者列表 |
 | `year` | 仅论文卡片：发表年份（整数） |
 | `venue` | 仅论文卡片：期刊或会议名称；预印本写 `arXiv preprint` |
@@ -67,6 +68,8 @@
 ## 4. 论文卡片
 
 每篇论文一个目录：`literature/<citekey>/<citekey>.md` 和 `paper.pdf`（若可得）。citekey 固定不变，同时写进论文卡片和 Zotero。卡片应包含：一句话贡献、研究问题、方法、关键证据及页码/图号、局限、与我们项目的可检验联系、下一步。
+
+论文卡片的显示标题 `title` 和正文 H1 使用题目的中文译名（为非官方译名，仅便于快速识别）；英文原题保存在 `original_title`、正文「英文原题」行和 `references.bib`。目录名、卡片文件名和 citekey 保持 ASCII 不变，以免破坏引用和链接。
 
 **PDF 是证据归档，Markdown 卡片是 AI 默认读取的知识接口。** AI 需要核实时再读取 PDF 指定页；不得只凭摘要或模型记忆补文献详情。
 

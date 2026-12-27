@@ -1,11 +1,12 @@
 ---
-title: "Smart Metamaterial Based on the Simplex Tensegrity Pattern"
+title: "基于单纯形张拉整体模式的智能超材料"
+original_title: "Smart Metamaterial Based on the Simplex Tensegrity Pattern"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: alsabouni2018-smart-metamaterial
 authors:
   - "Anna Al Sabouni-Zawadzka"
@@ -16,8 +17,9 @@ doi: "10.3390/ma11050673"
 sources: []
 ---
 
-# Smart Metamaterial Based on the Simplex Tensegrity Pattern
+# 基于单纯形张拉整体模式的智能超材料
 
+- **英文原题**：Smart Metamaterial Based on the Simplex Tensegrity Pattern
 - **作者**：Anna Al Sabouni-Zawadzka；Wojciech Gilewski
 - **年份 / 出处**：2018 · Materials
 - **DOI**：[10.3390/ma11050673](https://doi.org/10.3390/ma11050673)

@@ -1,11 +1,12 @@
 ---
-title: "MuJoCo Playground"
+title: "MuJoCo 训练场"
+original_title: "MuJoCo Playground"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: zakka2025-mujoco-playground
 authors:
   - "Kevin Zakka"
@@ -27,8 +28,9 @@ arxiv: "2502.08844"
 sources: []
 ---
 
-# MuJoCo Playground
+# MuJoCo 训练场
 
+- **英文原题**：MuJoCo Playground
 - **作者**：Kevin Zakka；Baruch Tabanpour；Qiayuan Liao；Mustafa Haiderbhai；Samuel Holt；Jing Yuan Luo；Arthur Allshire；Erik Frey；Koushil Sreenath；Lueder A. Kahrs；Carmelo Sferrazza；Yuval Tassa；Pieter Abbeel
 - **年份 / 出处**：2025 · arXiv preprint
 - **arXiv**：[2502.08844](https://arxiv.org/abs/2502.08844)

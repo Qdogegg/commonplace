@@ -1,5 +1,6 @@
 ---
 title: "{{title}}"
+original_title: ""
 type: paper
 state: queued
 project: thesis

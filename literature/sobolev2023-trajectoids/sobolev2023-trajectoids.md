@@ -1,11 +1,12 @@
 ---
-title: "Solid-body trajectoids shaped to roll along desired pathways"
+title: "成形为沿期望路径滚动的实体轨迹体"
+original_title: "Solid-body trajectoids shaped to roll along desired pathways"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: sobolev2023-trajectoids
 authors:
   - "Yaroslav I. Sobolev"
@@ -20,8 +21,9 @@ doi: "10.1038/s41586-023-06306-y"
 sources: []
 ---
 
-# Solid-body trajectoids shaped to roll along desired pathways
+# 成形为沿期望路径滚动的实体轨迹体
 
+- **英文原题**：Solid-body trajectoids shaped to roll along desired pathways
 - **作者**：Yaroslav I. Sobolev；Ruoyu Dong；Tsvi Tlusty；Jean-Pierre Eckmann；Steve Granick；Bartosz A. Grzybowski
 - **年份 / 出处**：2023 · Nature
 - **DOI**：[10.1038/s41586-023-06306-y](https://doi.org/10.1038/s41586-023-06306-y)

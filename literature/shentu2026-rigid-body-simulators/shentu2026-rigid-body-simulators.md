@@ -1,11 +1,12 @@
 ---
-title: "Do Rigid-Body Simulators Dream of Soft Robots? Learning Contact-Rich Manipulation for Tendon-Driven Continuum Robots"
+title: "刚体仿真器会梦见软体机器人吗？面向腱驱动连续体机器人的接触丰富操作学习"
+original_title: "Do Rigid-Body Simulators Dream of Soft Robots? Learning Contact-Rich Manipulation for Tendon-Driven Continuum Robots"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: shentu2026-rigid-body-simulators
 authors:
   - "Chengnan Shentu"
@@ -19,8 +20,9 @@ arxiv: "2606.22397"
 sources: []
 ---
 
-# Do Rigid-Body Simulators Dream of Soft Robots? Learning Contact-Rich Manipulation for Tendon-Driven Continuum Robots
+# 刚体仿真器会梦见软体机器人吗？面向腱驱动连续体机器人的接触丰富操作学习
 
+- **英文原题**：Do Rigid-Body Simulators Dream of Soft Robots? Learning Contact-Rich Manipulation for Tendon-Driven Continuum Robots
 - **作者**：Chengnan Shentu；Nicholas Baldassini；Tongjia Zheng；Priyanka Rao；Jessica Burgner-Kahrs
 - **年份 / 出处**：2026 · arXiv preprint
 - **arXiv**：[2606.22397](https://arxiv.org/abs/2606.22397)

@@ -1,11 +1,12 @@
 ---
-title: "A detachable crawling robotic hand"
+title: "一种可拆卸的爬行机械手"
+original_title: "A detachable crawling robotic hand"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-27
 citekey: gao2026-detachable-hand
 authors:
   - "Xiao Gao"
@@ -19,8 +20,9 @@ doi: "10.1038/s41467-025-67675-8"
 sources: []
 ---
 
-# A detachable crawling robotic hand
+# 一种可拆卸的爬行机械手
 
+- **英文原题**：A detachable crawling robotic hand
 - **作者**：Xiao Gao；Kunpeng Yao；Kai Junge；Josie Hughes；Aude Billard
 - **年份 / 出处**：2026 · Nature Communications（17, 428）
 - **DOI**：[10.1038/s41467-025-67675-8](https://doi.org/10.1038/s41467-025-67675-8)

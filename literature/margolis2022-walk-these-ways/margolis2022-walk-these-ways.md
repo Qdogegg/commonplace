@@ -1,11 +1,12 @@
 ---
-title: "Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior"
+title: "Walk These Ways：通过行为多样性调节机器人控制以提升泛化能力"
+original_title: "Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: margolis2022-walk-these-ways
 authors:
   - "Gabriel B. Margolis"
@@ -16,8 +17,9 @@ arxiv: "2212.03238"
 sources: []
 ---
 
-# Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior
+# Walk These Ways：通过行为多样性调节机器人控制以提升泛化能力
 
+- **英文原题**：Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior
 - **作者**：Gabriel B. Margolis；Pulkit Agrawal
 - **年份 / 出处**：2022 · Conference on Robot Learning (CoRL) 2022
 - **arXiv**：[2212.03238](https://arxiv.org/abs/2212.03238)

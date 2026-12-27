@@ -1,11 +1,12 @@
 ---
-title: "Tensegrity continuum robots enable task-adaptive morphologies for cooperative behaviours"
+title: "张拉整体连续体机器人实现面向协作行为的任务自适应形态"
+original_title: "Tensegrity continuum robots enable task-adaptive morphologies for cooperative behaviours"
 type: paper
 state: queued
 project: thesis
 owner: ""
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 citekey: saikot2026-tensegrity
 authors:
   - "Mahmud Hasan Saikot"
@@ -21,8 +22,9 @@ arxiv: "2608.27221"
 sources: []
 ---
 
-# Tensegrity continuum robots enable task-adaptive morphologies for cooperative behaviours
+# 张拉整体连续体机器人实现面向协作行为的任务自适应形态
 
+- **英文原题**：Tensegrity continuum robots enable task-adaptive morphologies for cooperative behaviours
 - **作者**：Mahmud Hasan Saikot；Sydney Spiegel；Sudheera Akalanka Kariyawasam；Andrew Stefka；Josh Chrisler；Jianguo Zhao
 - **年份 / 出处**：2026 · Nature Machine Intelligence
 - **DOI**：[10.1038/s42256-026-01335-4](https://doi.org/10.1038/s42256-026-01335-4)
