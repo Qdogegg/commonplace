@@ -40,4 +40,4 @@ literature/
 | [wu2025-untethered-microrobot](wu2025-untethered-microrobot/单执行器驱动的无缆软体微型机器人实现敏捷导航.md) | 单执行器驱动的无缆软体微型机器人实现敏捷导航 | 2025 · Nature Communications |
 | [zakka2025-mujoco-playground](zakka2025-mujoco-playground/MuJoCo%20训练场.md) | MuJoCo 训练场 | 2025 · arXiv |
 
-导入卡片的「一句话贡献」是按摘要整理的初稿，尚未逐条核对正文；`state: queued` 表示仓库内尚未完成精读和证据核验。后续阅读时请更新 `state`、补全方法/证据/局限，并在需要时把关键结论链接到项目笔记。
+2026-12-27：16 篇初始为 `queued` 的论文卡片已逐篇对照本地 PDF 正文补入 AI 精读草稿，补齐「研究问题 / 方法 / 关键证据（页码与图号）/ 局限与不确定性」，并把 `state` 改为 `reading`。这些仍是 AI 草稿、待人工复核；「对我们项目的可检验启发」和「下一步」留空，由成员本人填写。`gao2026-detachable-hand` 另有从 `ai/team-home` 移植的草稿，本次未改。后续阅读时请更新 `state`，并把关键结论链接到项目笔记。
