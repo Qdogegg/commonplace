@@ -5,7 +5,7 @@ state: active
 project: thesis
 owner: q
 created: 2026-12-24
-updated: 2026-12-27
+updated: 2026-12-28
 carrotProject: true
 ---
 
@@ -18,6 +18,8 @@ carrotProject: true
 ## 当前判断与证据
 
 - TODO：目前最可信的结论是什么？证据链接到论文卡片（`sources`）或实验记录。
+
+- [Rumi 搭建与仿真迁移](rumi.md)（阅读草稿）：如何用带载关节辨识区分驱动误差和机构误差？
 
 ## 开放问题与风险
 

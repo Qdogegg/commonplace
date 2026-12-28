@@ -16,6 +16,10 @@ literature/
 
 - 仅存引用时设 `pdf_access: external`，须有 DOI 或 arXiv 编号和相应的原文链接。
 
+## 开源项目与学位论文线索
+
+- [Rumi：低成本四足机器人的搭建与仿真迁移](../projects/thesis/rumi.md) · 2026 · 带载舵机辨识、MuJoCo 训练与树莓派部署。依据项目页和代码整理，学位论文全文待核。
+
 ## 当前已导入
 
 > 表中题名是为方便中文阅读而翻译的**非官方译名**；英文原题保存在每张卡片的 `original_title`、正文的「英文原题」行和 `references.bib` 中，正式引用请使用原文题名。
