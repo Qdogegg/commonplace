@@ -142,12 +142,15 @@ def check_frontmatter(path: Path, text: str, raw: str, body: str) -> None:
         if fm.get("pdf_access") == "external":
             doi = str(fm.get("doi") or "")
             arxiv = str(fm.get("arxiv") or "")
+            source = str(fm.get("source_url") or "")
             linked = (
                 (re.fullmatch(r"10[.]\d{4,9}/\S+", doi) and f"](https://doi.org/{doi})" in body)
                 or (re.fullmatch(r"\d{4}[.]\d{4,5}(v\d+)?", arxiv) and f"](https://arxiv.org/abs/{arxiv})" in body)
             )
+            if fm.get("publication_type") == "mastersthesis" and not (doi or arxiv):
+                linked = bool(re.fullmatch(r"https://[^/\s]+/\S*", source) and f"]({source})" in body)
             if not linked:
-                fail(path, "external paper needs a linked DOI or arXiv ID")
+                fail(path, "external paper needs a linked DOI, arXiv ID or thesis source URL")
         elif not pdf.exists():
             fail(path, "paper card has no paper.pdf in its folder")
 

@@ -11,20 +11,16 @@ literature/
 
 - `paper.pdf` 是阅读与核对用的归档文件，走 Git LFS。当前仓库为**公开仓库**：只保存允许公开再分发的版本（开放许可、作者自制预印本或已获授权），否则只在课题组受控存储中保存阅读件，仓库内只留引用卡片；遵守出版方许可与学校规定。
 - 中文译名 Markdown 文件是仓库中的知识卡片，模板见 [`_meta/templates/paper.md`](../_meta/templates/paper.md)。AI 默认读取卡片，需要核对时再读 PDF 指定页。
-- 全库的引用元数据最终由 Zotero + Better BibTeX 导出到 [`references.bib`](../references.bib)。当前文件中的 32 条是导入时根据 Crossref/arXiv/PDF 元数据建立的临时条目；接入 Zotero 后可用 Better BibTeX 导出替换，但必须保持 citekey 不变。citekey、目录名、卡片里的 `citekey` 三者保持一致。
+- 全库的引用元数据最终由 Zotero + Better BibTeX 导出到 [`references.bib`](../references.bib)。当前文件中的 33 条是导入时根据 Crossref/arXiv/PDF 或作者项目页 元数据建立的临时条目；接入 Zotero 后可用 Better BibTeX 导出替换，但必须保持 citekey 不变。citekey、目录名、卡片里的 `citekey` 三者保持一致。
 - Zotero 只是阅读器与高亮工具；其数据库不提交到 Git。高亮可由 Zotero Integration 导出为素材，但事实与结论要写进论文卡片并标页码/图号。
 
-- 仅存引用时设 `pdf_access: external`，须有 DOI 或 arXiv 编号和相应的原文链接。
-
-## 开源项目与学位论文线索
-
-- [Rumi：低成本四足机器人的搭建与仿真迁移](../projects/thesis/rumi.md) · 2026 · 带载舵机辨识、MuJoCo 训练与树莓派部署。依据项目页和代码整理，学位论文全文待核。
+- 仅存引用时设 `pdf_access: external`，须有 DOI 或 arXiv 编号和相应的原文链接。无上述编号的硕士论文须注明 `publication_type: mastersthesis`，并在 `source_url` 和正文中链接作者提供引用信息的页面。
 
 ## 当前已导入
 
 > 表中题名是为方便中文阅读而翻译的**非官方译名**；英文原题保存在每张卡片的 `original_title`、正文的「英文原题」行和 `references.bib` 中，正式引用请使用原文题名。
 
-文献库现有 **32 篇论文，其中 17 篇附归档文件，15 篇仅收录引用和原文入口**。2026-12-24 从旧库的 `01 Sources/Papers` 文件夹导入了 17 个有效 PDF（忽略 macOS 的 `._*` 资源文件和 `.gitkeep`），整理为 16 篇论文；其中 Tensegrity 论文的正文（accepted manuscript）和 supplementary information 合在同一目录。2026-12-25 又导入了 *A detachable crawling robotic hand*（Nature Communications，DOI `10.1038/s41467-025-67675-8`）。工作区根目录的 *Hierarchical control and learning of a foraging CyberOctopus* PDF 与库内 `shih2023-cyberoctopus/paper.pdf` 的 SHA-256 相同，因此没有重复导入。PDF 均与源文件逐一校验 SHA-256，引用信息来自 PDF/Crossref/arXiv 并在 `references.bib` 建立临时条目。初始 `state` 均为 `queued`。
+文献库现有 **33 篇论文，其中 17 篇附归档文件，16 篇仅收录引用和原文入口**。2026-12-24 从旧库的 `01 Sources/Papers` 文件夹导入了 17 个有效 PDF（忽略 macOS 的 `._*` 资源文件和 `.gitkeep`），整理为 16 篇论文；其中 Tensegrity 论文的正文（accepted manuscript）和 supplementary information 合在同一目录。2026-12-25 又导入了 *A detachable crawling robotic hand*（Nature Communications，DOI `10.1038/s41467-025-67675-8`）。工作区根目录的 *Hierarchical control and learning of a foraging CyberOctopus* PDF 与库内 `shih2023-cyberoctopus/paper.pdf` 的 SHA-256 相同，因此没有重复导入。PDF 均与源文件逐一校验 SHA-256，引用信息来自 PDF/Crossref/arXiv 并在 `references.bib` 建立临时条目。初始 `state` 均为 `queued`。
 
 概括为 AI 初稿，待人工复核。末列标注阅读版本的 PDF 页码。仅收录引用的条目链接到出版页或预印本，版本间页码可能不同。
 
@@ -51,6 +47,7 @@ literature/
 | [park2025-folding-sheet](park2025-folding-sheet/现场可编程机器人折叠薄片.md) | 现场可编程机器人折叠薄片 | 2025 · Nature Communications | 同一张机器人薄片通过改变局部折叠顺序，切换爬行、步行等动作。 | [第 2 页](https://doi.org/10.1038/s41467-025-61838-3) |
 | [qiu2025-robomorph](qiu2025-robomorph/RoboMorph：利用大语言模型演化机器人形态.md) | RoboMorph：利用大语言模型演化机器人形态 | 2025 · ICLR Workshop | RoboMorph 用语法描述模块连接，再用语言模型和进化算法改进构型。 | [第 5 页](qiu2025-robomorph/paper.pdf#page=5) |
 | [rao2021-tendon-driven](rao2021-tendon-driven/如何为腱驱动连续体机器人建模并基准评估建模性能.md) | 如何为腱驱动连续体机器人建模并基准评估建模性能 | 2021 · Frontiers in Robotics and AI | 作者用相同算例比较多种腱驱动连续体机械臂模型的预测表现。 | [第 2 页](rao2021-tendon-driven/paper.pdf#page=2) |
+| [rumi2026](rumi2026/传感器与执行器受限条件下低成本舵机四足机器人的仿真到实机策略迁移.md) | 传感器与执行器受限条件下低成本舵机四足机器人的仿真到实机策略迁移 | 2026 · IIT Jodhpur 硕士论文 | Rumi 用带载舵机辨识校准仿真模型，将四足行走与起身策略部署到树莓派。 | [项目页 · 全文待核](https://vishcomestrue.github.io/rumi-open-source-quadruped/#build) |
 | [saikot2026-tensegrity](saikot2026-tensegrity/张拉整体连续体机器人实现面向协作行为的任务自适应形态.md) | 张拉整体连续体机器人实现面向协作行为的任务自适应形态（正文 + SI） | 2026 · Nature Machine Intelligence | 张拉整体模块通过爪式连接器组合成适合不同协作任务的形态。 | [第 3 页](saikot2026-tensegrity/paper.pdf#page=3) |
 | [sanin-villa2026-predictive-gripper](sanin-villa2026-predictive-gripper/对数螺旋软夹爪的接触感知预测控制：面向控制的降阶数值研究.md) | 对数螺旋软夹爪的接触感知预测控制：面向控制的降阶数值研究 | 2026 · Robotics | 研究者在降阶数值模型中测试同时预测夹爪形状与接触力的控制器。 | [第 4 页](https://doi.org/10.3390/robotics15080153) |
 | [shentu2026-rigid-body-simulators](shentu2026-rigid-body-simulators/刚体仿真器会梦见软体机器人吗？面向腱驱动连续体机器人的接触丰富操作学习.md) | 刚体仿真器会梦见软体机器人吗？面向腱驱动连续体机器人的接触丰富操作学习 | 2026 · arXiv | 研究者在 MuJoCo 中把连续软臂离散成刚体单元，用于学习接触操作。 | [第 1 页](shentu2026-rigid-body-simulators/paper.pdf#page=1) |
