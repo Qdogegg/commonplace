@@ -7,6 +7,12 @@
 - [分形机器人研究构想与生成规则](fractal-morphology-research-notes.md) — 从 Frond 的连接规则读起，了解如何生成 MJCF 模型，以及哪些假设需要通过分层任务验证。
 - [F-MCC 技术规范 v1.0](fmcc-master-technical-spec-v1.md) — 查阅形态与控制协同设计的数学定义、软件架构、训练接口和实验规范。
 
+## 四足机器人与实机部署
+
+- [Rumi 四足机器人控制与实机部署手记](rumi-control.md) — 两页手写原稿，附团队文献卡片入口。
+  - [第 1 页 · 从速度指令到关节目标角](assets/rumi-control-1.jpg) — 传统步态规划与策略控制、动作缩放、四元数和 MJCF。
+  - [第 2 页 · 从执行器辨识到实机控制循环](assets/rumi-control-2.jpg) — 电机动力学、域随机化、PPO 训练和传感器初始化。
+
 ## 夹爪设计与抓取
 
 - [触手夹爪球机器人结构设计](tentacle-gripper-sphere-design.md) — 查看设计要求、结构草图、项目进度和形态保持方案。
