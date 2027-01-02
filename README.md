@@ -40,7 +40,7 @@
 ├─ people/                    # 每位成员独立的个人笔记区（tofu/、qiuli/、q/）
 ├─ 导航/                      # 主页卡片的短入口页：清楚的中文标题 + 对应 README 链接
 ├─ shared/README.md           # 公共区入口：项目、文献、任务、文档导航
-├─ literature/               # 33 篇论文卡片及索引，含归档 PDF 或原文入口
+├─ literature/               # 36 篇论文卡片及索引，含归档 PDF 或原文入口
 ├─ ideas/                    # 原子化观点、假设
 ├─ projects/thesis/          # 毕业设计项目
 │  ├─ README.md              # 问题、当前判断、决策与入口
